@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سیستەمی دەرچوون و هاتنەوە - حکوومەت</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- فۆنتی کوردی و ئینگلیزی -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Naskh Arabic', 'Inter', sans-serif;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #f1f5f9 0%, #f8fafc 45%, #eef2f6 100%);
+      color: #0f294a;
+      min-height: 100vh;
+    }
+    .gov-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(203, 213, 225, 0.75);
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 28px -8px rgba(15, 41, 74, 0.07), 0 2px 6px -2px rgba(15, 41, 74, 0.04);
+    }
+    .gov-header {
+      background: linear-gradient(135deg, #0b223f 0%, #10325c 60%, #164075 100%);
+      border-bottom: 3px solid #d97706;
+      box-shadow: 0 8px 24px -6px rgba(11, 34, 63, 0.25);
+    }
+    .tab-pill {
+      border-radius: 1rem;
+      transition: all 0.2s ease;
+    }
+    .tab-pill.active {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+    }
+    .driver-tile {
+      border-radius: 1.15rem;
+      transition: all 0.2s ease;
+    }
+    .driver-tile.locked {
+      background-color: #f8fafc;
+      border-color: #e2e8f0;
+      opacity: 0.78;
+    }
+    .soft-input {
+      border-radius: 1rem;
+      border: 1.5px solid #cbd5e1;
+      background-color: #ffffff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .soft-input:focus {
+      outline: none;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+    }
+    .map-pin-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+    }
+    .map-dot-red {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background-color: #dc2626;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35);
+    }
+    .map-dot-blue {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background-color: #2563eb;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+    }
+    .map-dot-green {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #059669;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.35);
+    }
+    .map-pin-badge {
+      margin-top: 3px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #cbd5e1;
+      color: #0f294a;
+      padding: 1px 6px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 41, 74, 0.18);
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- هێدەری فەرمی حکوومی -->
+  <header class="gov-header text-white sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="flex flex-col items-center justify-center bg-white/95 text-[#0b223f] rounded-2xl px-3 py-2 border border-amber-400/70 shadow-md shrink-0 max-w-[148px] text-center">
+          <img
+            src="krg_logo_notrans_2480x2056.png"
+            alt="لۆگۆی حکوومەتی هەرێمی کوردستان"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            class="w-11 h-10 object-contain mb-1"
+          />
+          <svg class="w-10 h-9 text-[#0b223f] mb-1 hidden" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="11" r="5" fill="#eab308" stroke="#0b223f" stroke-width="1.5" />
+            <path d="M22 22C14 26 12 38 22 48C26 42 27 33 32 28C37 33 38 42 42 48C52 38 50 26 42 22L32 26L22 22Z" fill="#b45309" stroke="#0b223f" stroke-width="2" />
+            <path d="M12 52C24 47 40 47 52 52L48 58H16L12 52Z" fill="#0b223f" />
+          </svg>
+          <span class="text-[10px] leading-tight font-bold text-[#0b223f]">
+            ناوەندی هاوبەشی هەماهەنگی قەیرانەکان
+          </span>
+        </div>
+
+        <div class="space-y-1">
+          <h1 class="text-base sm:text-xl font-bold tracking-tight text-white">سیستەمی دەرچوون و هاتنەوە</h1>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="after-hours-banner" class="text-[11px] sm:text-xs font-bold text-amber-100 bg-amber-500/20 border border-amber-400/40 rounded-full px-3 py-0.5 inline-block">
+              نۆرەی پاش دەوام: شوفێر ١
+            </div>
+            <div class="text-[11px] sm:text-xs font-semibold text-blue-100 bg-white/10 border border-white/15 rounded-full px-3 py-0.5 inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="live-device-datetime" dir="ltr">--:-- • ----/--/--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-tab-main" type="button" onclick="app.switchTab('main')" class="tab-pill active px-4 py-2 text-xs sm:text-sm font-bold">
+          دەرچوون و هاتنەوە
+        </button>
+        <button id="btn-tab-activities" type="button" onclick="app.switchTab('activities')" class="tab-pill px-4 py-2 text-xs sm:text-sm font-bold bg-white/10 text-white hover:bg-white/20 border border-white/15 relative">
+          چالاکییەکان
+          <span id="tab-pending-dot" class="hidden absolute -top-1.5 -left-1.5 bg-red-600 text-white text-[10px] font-bold px-1.5 rounded-full border border-white">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- پەنجەرەی خۆتۆمارکردن / تۆمارکردنی کەسێکی تر -->
+  <div id="first-open-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-gradient-to-l from-[#0b223f] to-[#164075] px-6 py-5 text-white border-b-2 border-amber-500">
+        <span class="inline-block text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30 rounded-full px-3 py-0.5 mb-2">
+          ناوەندی هاوبەشی هەماهەنگی قەیرانەکان
+        </span>
+        <h2 id="reg-modal-title" class="text-lg font-bold">تۆماربوونی سەرەتایی بەکارهێنەر</h2>
+        <p id="reg-modal-subtitle" class="text-xs text-blue-100 mt-1">بۆ چوونە ناو سیستەم، زانیارییەکانت تۆمار بکە</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">ناوی سیانی</label>
+          <input id="modal-inp-fullname" list="saved-names-list" type="text" placeholder="ناوی سیانیت بنووسە..." class="soft-input w-full px-4 py-3 text-sm" />
+          <datalist id="saved-names-list"></datalist>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">ژمارەی مۆبایل</label>
+          <input id="modal-inp-phone" list="saved-phones-list" type="tel" dir="ltr" placeholder="0750 XXX XXXX" class="soft-input w-full px-4 py-3 text-sm text-right" />
+          <datalist id="saved-phones-list"></datalist>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">بەش</label>
+          <select id="modal-sel-dept" class="soft-input w-full px-4 py-3 text-sm">
+            <option value="شوفێر">شوفێر</option>
+            <option value="ژمێریاری">ژمێریاری</option>
+            <option value="سەرچاوەکان">سەرچاوەکان</option>
+            <option value="کارگێڕی">کارگێڕی</option>
+            <option value="کۆچ">کۆچ</option>
+            <option value="وەڵامدانەوەی قەیرانەکان">وەڵامدانەوەی قەیرانەکان</option>
+            <option value="داتا و زانیاری">داتا و زانیاری</option>
+          </select>
+        </div>
+
+        <p id="modal-reg-error" class="text-xs font-bold text-red-600 min-h-[1rem]"></p>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="app.saveProfileFromModal()" class="flex-1 py-3.5 rounded-2xl bg-[#0f294a] hover:bg-[#163a68] text-white font-bold text-sm shadow-md transition">
+            تۆمارکردن و بەردەوامبوون
+          </button>
+          <button id="btn-close-reg-modal" type="button" onclick="app.closeRegistrationModal()" class="hidden px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+            داخستن
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- پەنجەرەی چالاککردنی خزمەتگوزاری هاتوچۆ -->
+  <div id="loc-modal" class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-amber-50 text-[#0f294a] flex items-center justify-center mx-auto text-xs font-bold border border-amber-200">
+        هاتوچۆ
+      </div>
+      <h3 class="text-lg font-bold text-[#0f294a]">
+        خزمەتگوزاری هاتوچۆ چالاک بکە
+      </h3>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        بۆ بەشداربوون لە سیستەمی دەرچوون و هاتنەوەی دەوام، تکایە خزمەتگوزاری هاتوچۆ چالاک بکە.
+      </p>
+      <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-3 text-right text-[11px] text-[#0f294a] space-y-1">
+        <p class="font-bold text-blue-900">ڕێنمایی دانان لەسەر شاشەی سەرەکی مۆبایل:</p>
+        <p>• لە <strong>ئایفۆن (Safari)</strong>: دوگمەی <strong>Share</strong> دابگرە و <strong>Add to Home Screen</strong> هەڵبژێرە.</p>
+        <p>• لە <strong>ئەندرۆید (Chrome)</strong>: سێ خاڵەکەی سەرەوە دابگرە و <strong>Add to Home screen</strong> هەڵبژێرە.</p>
+      </div>
+      <p id="service-gate-msg" class="text-xs font-bold text-red-600 min-h-[1rem]"></p>
+      <button type="button" onclick="app.requestLocation(true)" class="w-full py-3.5 rounded-2xl bg-[#0f294a] hover:bg-[#163a68] text-white font-bold text-sm shadow transition">
+        چالاککردنی خزمەتگوزاری هاتوچۆ
+      </button>
+    </div>
+  </div>
+
+  <!-- نامەی ئاگادارکردنەوە -->
+  <div id="toast-box" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 hidden">
+    <div id="toast-inner" class="px-4 py-3.5 rounded-2xl text-sm font-semibold text-white shadow-xl bg-[#0f294a]"></div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- شریتی بەکارهێنەر -->
+    <div class="gov-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <span id="welcome-user-text" class="font-bold text-slate-800 text-sm">بەخێربێیت</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="app.openInstallGuide()" class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold transition">
+          دانان لەسەر شاشەی مۆبایل
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- بەشی سەرەکی: دەرچوون و هاتنەوە                                       -->
+    <!-- ===================================================================== -->
+    <section id="sec-main" class="space-y-6">
+
+      <!-- پەیامی چاوەڕوانیی قبووڵکردن -->
+      <div id="pending-approval-banner" class="hidden gov-card p-6 text-center space-y-2 border-2 border-amber-300 bg-amber-50/70">
+        <p class="text-base font-bold text-amber-900">داواکارییەکەت لەژێر پێداچوونەوەدایە</p>
+        <p class="text-xs text-amber-800">تا لەلایەن بەڕێوەبەرەوە قبووڵ نەکرێیت، ناتوانیت دەرچوون و هاتنەوە تۆمار بکەیت.</p>
+      </div>
+
+      <!-- کارتی دەرچوون و هاتنەوە -->
+      <div id="main-work-card" class="gov-card p-5 sm:p-7 space-y-6">
+
+        <!-- دوگمەی سەوزی گەورەی هاتمەوە کاتێک لە دەرەوەیە -->
+        <div id="active-out-panel" class="hidden bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-200 rounded-3xl p-6 text-center space-y-3 shadow-sm">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+            ئێستا لە دەرچووندایت
+          </span>
+          <p class="text-base font-bold text-emerald-950">
+            بۆ: <span id="active-out-dest" class="text-emerald-700"></span>
+          </p>
+          <p id="active-out-depart-info" class="text-xs text-slate-600 font-semibold"></p>
+          <p id="active-out-eta" class="text-sm text-emerald-900 font-bold bg-white/80 inline-block px-4 py-1.5 rounded-xl border border-emerald-200"></p>
+          <button type="button" onclick="app.returnNow()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-lg font-bold shadow-md transition">
+            هاتمەوە
+          </button>
+        </div>
+
+        <!-- فۆڕمی دەرچوون -->
+        <div id="departure-panel" class="space-y-5">
+          <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-700">کاتی دەرچوون (٨:٣٠ تا ١٤:٠٠):</span>
+            <div class="flex items-center gap-3 font-bold text-[#0f294a]">
+              <span id="form-live-date" class="bg-white px-3 py-1 rounded-xl border border-slate-200">----/--/--</span>
+              <span id="form-live-time" class="bg-white px-3 py-1 rounded-xl border border-slate-200 text-blue-700" dir="ltr">--:--:--</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">بۆ:</label>
+            <input id="inp-dest" list="places-datalist" type="text" oninput="app.onDestInput()" placeholder="شوێنی بۆی دەچیت بنووسە (نموونە: وەزارەتی دارایی، ڕوونگۆڕین، دوکان)" class="soft-input w-full px-4 py-3 text-sm" />
+            <datalist id="places-datalist"></datalist>
+            <p id="eta-hint" class="text-xs font-semibold text-blue-700 mt-1.5 min-h-[1.25rem]"></p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">دەرچووم لەگەڵ:</label>
+            <div id="drivers-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+          </div>
+
+          <button id="btn-depart-now" type="button" onclick="app.departNow()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-[#0f294a] to-[#1d4ed8] hover:opacity-95 text-white font-bold text-base shadow-lg shadow-blue-900/15 transition">
+            دەرچووم
+          </button>
+          <p id="depart-window-note" class="text-xs text-center font-bold text-red-600 hidden">
+            دوگمەی دەرچووم تەنها لە کاتژمێر ٨:٣٠ بەیانی تا ٢:٠٠ پاش نیوەڕۆ کارایە.
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- بەشی چالاکییەکان (ژووری ئەدمین)                                      -->
+    <!-- ===================================================================== -->
+    <section id="sec-activities" class="hidden space-y-6">
+
+      <!-- قفڵی پاسۆرد -->
+      <div id="lock-card" class="gov-card p-6 sm:p-7 max-w-md mx-auto space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base font-bold text-[#0f294a]">چوونە ژوورەوە بۆ چالاکییەکان</h2>
+          <p class="text-xs text-slate-500">تایبەت بە بەڕێوەبەر — پاسۆردەکە بنووسە</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">پاسۆرد</label>
+          <input id="inp-admin-pass" type="password" autocomplete="off" onkeydown="if(event.key==='Enter') app.unlockActivities()" placeholder="پاسۆرد بنووسە" class="soft-input w-full px-4 py-3 text-sm" />
+        </div>
+        <button type="button" onclick="app.unlockActivities()" class="w-full py-3 rounded-2xl bg-[#0f294a] hover:bg-[#163a68] text-white text-sm font-bold shadow transition">
+          چوونە ژوورەوە
+        </button>
+      </div>
+
+      <!-- داشبۆردی چالاکییەکان -->
+      <div id="activities-panel" class="hidden space-y-6">
+
+        <!-- سەرپەڕەی فلتەر -->
+        <div class="gov-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-bold text-[#0f294a]">داشبۆردی چالاکییەکان</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="app.setPeriod('day')" id="flt-day" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0f294a] text-white">ڕۆژ</button>
+            <button type="button" onclick="app.setPeriod('week')" id="flt-week" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800">هەفتە</button>
+            <button type="button" onclick="app.setPeriod('month')" id="flt-month" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800">مانگ</button>
+            <button type="button" onclick="app.openRegistrationModal(true)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-[#0f294a] border border-blue-200">
+              تۆمارکردنی کەسێکی تر
+            </button>
+            <button type="button" onclick="app.lockActivities()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-red-50 text-red-700 border border-red-200">داخستن</button>
+          </div>
+        </div>
+
+        <!-- ١. قبووڵکردنی ئەندامی نوێ -->
+        <div class="gov-card p-5 sm:p-6 space-y-4 border-2 border-amber-300/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-[#0f294a]">قبووڵکردنی ئەندامی نوێ</h3>
+              <p class="text-xs text-slate-500">ئەندام و شوفێرە نوێیەکان لێرەوە قبووڵ بکە یان بسڕەوە</p>
+            </div>
+            <span id="pending-count-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
+              0 داواکاری چاوەڕوان
+            </span>
+          </div>
+          <div id="registrations-list" class="divide-y divide-slate-100 text-sm"></div>
+        </div>
+
+        <!-- کارتە ئامارییەکان -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="gov-card p-4 border-r-4 border-r-[#0f294a]">
+            <p class="text-xs font-semibold text-slate-500">کۆی دەرچوون</p>
+            <p id="stat-trips-count" class="text-2xl font-bold text-[#0f294a] mt-1">0</p>
+          </div>
+          <div class="gov-card p-4 border-r-4 border-r-blue-600">
+            <p class="text-xs font-semibold text-slate-500">کیلۆمەتری ڕۆیشتوو</p>
+            <p id="stat-total-km" class="text-2xl font-bold text-blue-700 mt-1">0.0 کم</p>
+          </div>
+          <div class="gov-card p-4 border-r-4 border-r-amber-500">
+            <p class="text-xs font-semibold text-slate-500">لە دەرەوەی ئێستا</p>
+            <p id="stat-out-now" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="gov-card p-4 border-r-4 border-r-emerald-600">
+            <p class="text-xs font-semibold text-slate-500">داواکاری چاوەڕوان</p>
+            <p id="stat-pending-regs" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- ٢. دۆخی شوفێران -->
+        <div class="gov-card p-5 sm:p-6 space-y-3">
+          <h3 class="text-sm font-bold text-[#0f294a]">دۆخی شوفێران</h3>
+          <div id="admin-drivers-status" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- ٣. نۆرەی پاش دەوام -->
+        <div class="gov-card p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#0f294a]">ڕیزبەندی نۆرەی پاش دەوام</h3>
+            <span id="after-hours-current-label" class="text-xs font-bold text-amber-700"></span>
+          </div>
+          <div id="after-hours-queue-list" class="space-y-2"></div>
+        </div>
+
+        <!-- ٤. نەخشەی خاڵی جێگیری ١٠٠ مەتری و ماڵەکان -->
+        <div class="gov-card p-5 sm:p-6 space-y-4 border border-slate-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-[#0f294a]">نەخشەی خاڵی سەرەکی (١٠٠ مەتر) و ماڵەکان</h3>
+              <p class="text-xs text-slate-500">جووڵەی زیندوو بە <strong class="text-emerald-700">سەوز</strong>، ماڵی شوفێر بە <strong class="text-red-600">سوور</strong>، ماڵی فەرمانبەر بە <strong class="text-blue-600">شین</strong></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="app.setCurrentLocationAsOfficialBase()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                شوێنی ئێستام بکە بە خاڵی سەرەکی (١٠٠م)
+              </button>
+              <button type="button" onclick="app.resetToOfficialJCC()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-[#0f294a] border border-blue-200 transition">
+                گەڕانەوە بۆ JCC
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-blue-50/75 border border-blue-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="active-base-label" class="font-bold text-[#0f294a]">خاڵی جێگیر: JCC (بازنەی ١٠٠ مەتر)</span>
+            <span id="active-base-coords-badge" class="font-bold text-blue-900 bg-white px-3 py-1 rounded-xl border border-blue-200" dir="ltr">36.139400, 44.020100 (100m)</span>
+          </div>
+
+          <!-- زیادکردنی ماڵی شوفێر یان فەرمانبەر -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <input id="home-name-inp" type="text" placeholder="ناوی فەرمانبەر یان شوفێر" class="soft-input px-3.5 py-2.5 text-xs" />
+              <select id="home-role-sel" class="soft-input px-3.5 py-2.5 text-xs">
+                <option value="شوفێر">شوفێر (سوور)</option>
+                <option value="فەرمانبەر">فەرمانبەر (شین)</option>
+              </select>
+              <input id="home-coords-inp" type="text" dir="ltr" placeholder="36.1394, 44.0201" class="soft-input sm:col-span-2 px-3.5 py-2.5 text-xs text-right" />
+            </div>
+            <button type="button" onclick="app.addHomeLocation()" class="px-4 py-2 rounded-xl bg-[#0f294a] hover:bg-[#163a68] text-white text-xs font-bold shadow-sm transition">
+              زیادکردن بۆ سەر نەخشە
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+            <div class="lg:col-span-2 rounded-2xl border border-slate-300 overflow-hidden shadow-inner min-h-[340px]">
+              <div id="homes-leaflet-map" class="w-full h-[340px] z-10 cursor-crosshair"></div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/90 p-3.5 space-y-3 max-h-[340px] overflow-y-auto">
+              <div>
+                <p class="text-xs font-bold text-[#0f294a] border-b border-slate-200 pb-1.5 mb-2">نزیکترین شوفێر (سوور) لە فەرمانبەر (شین):</p>
+                <div id="nearest-driver-matches" class="space-y-2 text-xs"></div>
+              </div>
+              <div class="pt-2 border-t border-slate-200">
+                <p class="text-[11px] font-bold text-slate-600 mb-1.5">ماڵە تۆمارکراوەکان:</p>
+                <div id="homes-saved-list" class="space-y-1.5 text-[11px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ٥. تۆماری دەرچوون و مەوداکان -->
+        <div class="gov-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#0f294a]">تۆماری دەرچوون و مەوداکان</h3>
+            <button type="button" onclick="app.exportCSV()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              دابەزاندنی CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-100">
+            <table class="w-full text-xs text-right border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[#0f294a] bg-slate-50">
+                  <th class="py-3 px-2.5">بەروار</th>
+                  <th class="py-3 px-2.5">ناو</th>
+                  <th class="py-3 px-2.5">بەش</th>
+                  <th class="py-3 px-2.5">شوفێر / شێواز</th>
+                  <th class="py-3 px-2.5">شوێن</th>
+                  <th class="py-3 px-2.5">دەرچوون</th>
+                  <th class="py-3 px-2.5">گەڕانەوە</th>
+                  <th class="py-3 px-2.5">مەودا (کم)</th>
+                </tr>
+              </thead>
+              <tbody id="trips-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "gov_jcc_clean_v10";
+      const ADMIN_PASS = "202415";
+      const SELF_DRIVE_ID = "self_drive";
+      const OWNER_NAME = "لقمان حسین";
+      const OWNER_PHONE = "07503793203";
+
+      const BASE_RADIUS_METERS = 100;
+      const AUTO_RETURN_DELAY_MS = 5 * 60 * 1000;
+      const OFFICIAL_JCC_BASE_POINT = Object.freeze({
+        name: "ناوەندی هاوبەشی هەماهەنگی قەیرانەکان (JCC)",
+        lat: 36.1394,
+        lng: 44.0201,
+        radius: BASE_RADIUS_METERS,
+        isCustom: false
+      });
+
+      const DEPART_START_MINS = 8 * 60 + 30; // 08:30
+      const DEPART_END_MINS = 14 * 60;       // 14:00
+
+      const BASE_DRIVER_SLOTS = [
+        { id: "drv_1", placeholder: "شوفێر ١" },
+        { id: "drv_2", placeholder: "شوفێر ٢" },
+        { id: "drv_3", placeholder: "شوفێر ٣" },
+        { id: "drv_4", placeholder: "شوفێر ٤" },
+        { id: "drv_5", placeholder: "شوفێر ٥" },
+        { id: "drv_6", placeholder: "شوفێر ٦" }
+      ];
+
+      let leafletMap = null;
+      let leafletLayerGroup = null;
+      let regModalForAnotherPerson = false;
+      let insideCircleSinceTs = null;
+
+      function normalizePhone(raw) {
+        return String(raw || "").replace(/\D+/g, "");
+      }
+
+      function isOwnerUser(name, phone) {
+        return normalizePhone(phone) === OWNER_PHONE || String(name || "").trim() === OWNER_NAME;
+      }
+
+      function getDeviceClock() {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const hours = String(d.getHours()).padStart(2, "0");
+        const minutes = String(d.getMinutes()).padStart(2, "0");
+        const seconds = String(d.getSeconds()).padStart(2, "0");
+        const totalMins = d.getHours() * 60 + d.getMinutes();
+        return {
+          dateStr: `${year}-${month}-${day}`,
+          hmStr: `${hours}:${minutes}`,
+          hmsStr: `${hours}:${minutes}:${seconds}`,
+          ts: d.getTime(),
+          totalMins,
+          withinDepartWindow: totalMins >= DEPART_START_MINS && totalMins <= DEPART_END_MINS
+        };
+      }
+
+      function buildInitialState() {
+        return {
+          locationGranted: false,
+          userCoords: { lat: OFFICIAL_JCC_BASE_POINT.lat, lng: OFFICIAL_JCC_BASE_POINT.lng },
+          profile: null,
+          registrations: [
+            { id: "reg_owner", name: OWNER_NAME, phone: OWNER_PHONE, dept: "کارگێڕی", approved: true, date: getDeviceClock().dateStr }
+          ],
+          driverStatus: {
+            drv_1: "available",
+            drv_2: "available",
+            drv_3: "unavailable",
+            drv_4: "available",
+            drv_5: "available",
+            drv_6: "available"
+          },
+          driverOrder: ["drv_1", "drv_2", "drv_4", "drv_5", "drv_6", "drv_3"],
+          afterHoursQueue: ["drv_1", "drv_2", "drv_4", "drv_5", "drv_6", "drv_3"],
+          selectedDriverId: "",
+          trips: [],
+          homeLocations: [],
+          savedPlaces: [],
+          office: { ...OFFICIAL_JCC_BASE_POINT },
+          period: "day",
+          unlocked: false
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildInitialState();
+          const parsed = JSON.parse(raw);
+          const base = buildInitialState();
+          return {
+            ...base,
+            ...parsed,
+            unlocked: false,
+            registrations: Array.isArray(parsed.registrations) ? parsed.registrations : base.registrations,
+            trips: Array.isArray(parsed.trips) ? parsed.trips : [],
+            homeLocations: Array.isArray(parsed.homeLocations) ? parsed.homeLocations : [],
+            savedPlaces: Array.isArray(parsed.savedPlaces) ? parsed.savedPlaces : [],
+            office: parsed.office && typeof parsed.office.lat === "number"
+              ? { ...parsed.office, radius: BASE_RADIUS_METERS }
+              : { ...OFFICIAL_JCC_BASE_POINT }
+          };
+        } catch (e) {
+          return buildInitialState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, unlocked: false }));
+        } catch (e) {}
+      }
+
+      function getActiveBasePoint() {
+        return state.office && typeof state.office.lat === "number"
+          ? { ...state.office, radius: BASE_RADIUS_METERS }
+          : { ...OFFICIAL_JCC_BASE_POINT };
+      }
+
+      function getAllDrivers() {
+        const approvedDrivers = state.registrations.filter(
+          (r) => r && r.approved && r.dept === "شوفێر" && r.name && r.name.trim()
+        );
+        const totalSlots = Math.max(BASE_DRIVER_SLOTS.length, approvedDrivers.length);
+        const result = [];
+        for (let i = 0; i < totalSlots; i++) {
+          const slotId = i < BASE_DRIVER_SLOTS.length ? BASE_DRIVER_SLOTS[i].id : `drv_${i + 1}`;
+          const defaultLabel = i < BASE_DRIVER_SLOTS.length ? BASE_DRIVER_SLOTS[i].placeholder : `شوفێر ${i + 1}`;
+          const regDrv = approvedDrivers[i];
+          result.push({ id: slotId, name: regDrv ? regDrv.name.trim() : defaultLabel });
+        }
+        return result;
+      }
+
+      function syncDriverCollections() {
+        const all = getAllDrivers();
+        const ids = new Set(all.map((d) => d.id));
+        all.forEach((d) => {
+          if (!state.driverStatus[d.id]) state.driverStatus[d.id] = "available";
+        });
+        state.driverOrder = (state.driverOrder || []).filter((id) => ids.has(id));
+        state.afterHoursQueue = (state.afterHoursQueue || []).filter((id) => ids.has(id));
+        all.forEach((d) => {
+          if (!state.driverOrder.includes(d.id)) state.driverOrder.push(d.id);
+          if (!state.afterHoursQueue.includes(d.id)) state.afterHoursQueue.push(d.id);
+        });
+        return all;
+      }
+
+      function toast(msg, kind) {
+        const box = document.getElementById("toast-box");
+        const inner = document.getElementById("toast-inner");
+        inner.textContent = msg;
+        inner.className = "px-4 py-3.5 rounded-2xl text-sm font-semibold text-white shadow-xl " +
+          (kind === "err" ? "bg-red-600" : kind === "ok" ? "bg-emerald-700" : "bg-[#0f294a]");
+        box.classList.remove("hidden");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => box.classList.add("hidden"), 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function distanceKm(lat1, lon1, lat2, lon2) {
+        if ([lat1, lon1, lat2, lon2].some((v) => typeof v !== "number" || Number.isNaN(v))) return 0;
+        const R = 6371;
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return +(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2);
+      }
+
+      function addMinutesToHM(hm, mins) {
+        const parts = (hm || getDeviceClock().hmStr).split(":").map(Number);
+        const total = ((parts[0] || 0) * 60 + (parts[1] || 0) + Math.round(mins)) % (24 * 60);
+        const norm = total < 0 ? total + 24 * 60 : total;
+        return String(Math.floor(norm / 60)).padStart(2, "0") + ":" + String(norm % 60).padStart(2, "0");
+      }
+
+      function parseCoordsFromInput(rawText) {
+        const match = String(rawText || "").match(/(-?\d{1,3}\.\d+)\s*[,;\s@]+\s*(-?\d{1,3}\.\d+)/);
+        if (!match) return null;
+        const lat = parseFloat(match[1]);
+        const lng = parseFloat(match[2]);
+        if (Number.isNaN(lat) || Number.isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+        return { lat, lng };
+      }
+
+      function isCurrentUserApproved() {
+        if (!state.profile || !state.profile.name) return false;
+        if (isOwnerUser(state.profile.name, state.profile.phone)) return true;
+        return state.registrations.some(
+          (r) => r.name.trim() === state.profile.name.trim() && r.approved
+        );
+      }
+
+      function getCurrentOutTrip() {
+        if (!state.profile || !state.profile.name) return null;
+        return state.trips.find((t) => t.status === "out" && t.person === state.profile.name.trim()) || null;
+      }
+
+      function updateLiveClockUI() {
+        const clk = getDeviceClock();
+        const headerEl = document.getElementById("live-device-datetime");
+        const formDateEl = document.getElementById("form-live-date");
+        const formTimeEl = document.getElementById("form-live-time");
+        if (headerEl) headerEl.textContent = `${clk.hmStr} • ${clk.dateStr}`;
+        if (formDateEl) formDateEl.textContent = clk.dateStr;
+        if (formTimeEl) formTimeEl.textContent = clk.hmsStr;
+      }
+
+      function checkModals() {
+        const firstModal = document.getElementById("first-open-modal");
+        const locModal = document.getElementById("loc-modal");
+        if (regModalForAnotherPerson) {
+          firstModal.classList.remove("hidden");
+          locModal.classList.add("hidden");
+          return;
+        }
+        if (!state.profile || !state.profile.name) {
+          firstModal.classList.remove("hidden");
+          locModal.classList.add("hidden");
+          return;
+        }
+        firstModal.classList.add("hidden");
+        locModal.classList.toggle("hidden", Boolean(state.locationGranted));
+      }
+
+      function checkBoundaryAutoEvents() {
+        if (!state.locationGranted || !state.userCoords) return;
+        const clk = getDeviceClock();
+        const basePt = getActiveBasePoint();
+        const distMeters = distanceKm(basePt.lat, basePt.lng, state.userCoords.lat, state.userCoords.lng) * 1000;
+        const isInside = distMeters <= BASE_RADIUS_METERS;
+        const outTrip = getCurrentOutTrip();
+
+        // گەڕانەوەی خۆکار دوای ٥ خولەک لە ناو بازنەی ١٠٠ مەتریدا
+        if (isInside && outTrip && outTrip.date === clk.dateStr) {
+          if (insideCircleSinceTs === null) {
+            insideCircleSinceTs = clk.ts;
+          }
+          if (clk.ts - insideCircleSinceTs >= AUTO_RETURN_DELAY_MS) {
+            outTrip.status = "returned";
+            outTrip.returnTime = clk.hmsStr;
+            insideCircleSinceTs = null;
+            saveState();
+            toast("دوای ٥ خولەک لە ناو بازنەی ١٠٠ مەتری، گەڕانەوەت بە خۆکار تۆمار کرا.", "ok");
+            renderAll();
+          }
+        } else {
+          insideCircleSinceTs = null;
+        }
+      }
+
+      function filteredTrips() {
+        const now = Date.now();
+        const limitDays = state.period === "month" ? 30 : state.period === "week" ? 7 : 1;
+        return state.trips.filter((t) => now - (t.ts || now) <= limitDays * 86400000);
+      }
+
+      function renderDriversGrid() {
+        const allDrivers = syncDriverCollections();
+        const byId = new Map(allDrivers.map((d) => [d.id, d]));
+        const ordered = state.driverOrder.map((id) => byId.get(id)).filter(Boolean);
+        const grid = document.getElementById("drivers-grid");
+        grid.innerHTML = "";
+
+        const options = [
+          ...ordered.map((d) => {
+            const activeTrip = state.trips.find((t) => t.status === "out" && t.driverId === d.id);
+            const isAvail = !activeTrip && state.driverStatus[d.id] !== "unavailable";
+            return {
+              id: d.id,
+              name: d.name,
+              isAvail,
+              activeTrip,
+              isSelf: false
+            };
+          }),
+          { id: SELF_DRIVE_ID, name: "بەخۆم دەردەچم", isAvail: true, activeTrip: null, isSelf: true }
+        ];
+
+        options.forEach((opt) => {
+          const isChecked = opt.isAvail && state.selectedDriverId === opt.id;
+          const label = document.createElement("label");
+          label.className =
+            "driver-tile flex items-center justify-between gap-2 border px-4 py-3 text-sm " +
+            (opt.isAvail
+              ? isChecked
+                ? "border-[#1d4ed8] bg-blue-50/75 cursor-pointer"
+                : opt.isSelf
+                  ? "border-amber-300 bg-amber-50/40 cursor-pointer"
+                  : "border-slate-200 bg-white hover:border-blue-400 cursor-pointer"
+              : "locked cursor-not-allowed");
+
+          const left = document.createElement("div");
+          left.className = "flex flex-col";
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "font-bold text-[#0f294a]";
+          nameSpan.textContent = opt.name;
+          left.appendChild(nameSpan);
+
+          const subSpan = document.createElement("span");
+          if (opt.activeTrip) {
+            subSpan.className = "text-[11px] font-bold text-red-600 mt-0.5";
+            subSpan.textContent = `بەردەست نییە • دەرچووە لەگەڵ: ${opt.activeTrip.person}`;
+          } else if (!opt.isAvail) {
+            subSpan.className = "text-[11px] font-bold text-red-600 mt-0.5";
+            subSpan.textContent = "بەردەست نییە";
+          } else {
+            subSpan.className = "text-[11px] text-slate-500 mt-0.5";
+            subSpan.textContent = opt.isSelf ? "دەرچوون بەبێ شوفێر" : "بەردەستە";
+          }
+          left.appendChild(subSpan);
+          label.appendChild(left);
+
+          if (opt.isAvail) {
+            const chk = document.createElement("input");
+            chk.type = "checkbox";
+            chk.checked = isChecked;
+            chk.className = "w-4 h-4 accent-[#1d4ed8] cursor-pointer";
+            chk.onchange = () => {
+              state.selectedDriverId = chk.checked ? opt.id : "";
+              saveState();
+              renderDriversGrid();
+            };
+            label.appendChild(chk);
+          }
+
+          grid.appendChild(label);
+        });
+      }
+
+      function renderHomesMapAndProximity() {
+        const basePt = getActiveBasePoint();
+        const badge = document.getElementById("active-base-coords-badge");
+        const label = document.getElementById("active-base-label");
+        if (badge) badge.textContent = `${basePt.lat.toFixed(6)}, ${basePt.lng.toFixed(6)} (${BASE_RADIUS_METERS}m)`;
+        if (label) {
+          label.textContent = basePt.isCustom
+            ? `خاڵی سەرەکی (دیاریکراو): ${basePt.lat.toFixed(5)}, ${basePt.lng.toFixed(5)} — بازنەی ١٠٠ مەتر`
+            : "خاڵی جێگیر: JCC — بازنەی ١٠٠ مەتر";
+        }
+
+        const matchesEl = document.getElementById("nearest-driver-matches");
+        const savedListEl = document.getElementById("homes-saved-list");
+        const homes = state.homeLocations || [];
+        const driverHomes = homes.filter((h) => h.role === "شوفێر");
+        const employeeHomes = homes.filter((h) => h.role === "فەرمانبەر");
+
+        if (matchesEl) {
+          if (!employeeHomes.length || !driverHomes.length) {
+            matchesEl.innerHTML = `<p class="text-[11px] text-slate-500">ماڵی شوفێرێک و فەرمانبەرێک زیاد بکە بۆ بینینی نزیکترینیان.</p>`;
+          } else {
+            matchesEl.innerHTML = employeeHomes.map((emp) => {
+              let nearest = null;
+              let minD = Infinity;
+              driverHomes.forEach((drv) => {
+                const d = distanceKm(emp.lat, emp.lng, drv.lat, drv.lng);
+                if (d < minD) { minD = d; nearest = drv; }
+              });
+              return `
+                <div class="rounded-xl bg-white border border-slate-200 p-2 text-xs">
+                  <strong class="text-blue-700">${escapeHtml(emp.name)}</strong> ← نزیکترین: <strong class="text-red-700">${escapeHtml(nearest.name)}</strong> (${minD.toFixed(2)} کم)
+                </div>
+              `;
+            }).join("");
+          }
+        }
+
+        if (savedListEl) {
+          savedListEl.innerHTML = homes.length
+            ? homes.map((h) => `
+                <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                  <span><strong>${escapeHtml(h.name)}</strong> (${escapeHtml(h.role)})</span>
+                  <button type="button" onclick="app.deleteHome('${h.id}')" class="text-red-600 font-bold">سڕینەوە</button>
+                </div>
+              `).join("")
+            : `<p class="text-slate-400">هیچ ماڵێک زیاد نەکراوە.</p>`;
+        }
+
+        if (typeof L === "undefined") return;
+        if (!leafletMap) {
+          leafletMap = L.map("homes-leaflet-map").setView([basePt.lat, basePt.lng], 16);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap"
+          }).addTo(leafletMap);
+          leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+          leafletMap.on("click", (e) => {
+            state.office = {
+              name: "خاڵی سەرەکی دەوام (دیاریکراو لەسەر نەخشە)",
+              lat: +e.latlng.lat.toFixed(6),
+              lng: +e.latlng.lng.toFixed(6),
+              radius: BASE_RADIUS_METERS,
+              isCustom: true
+            };
+            saveState();
+            renderHomesMapAndProximity();
+            toast("خاڵی سەرەکی (بازنەی ١٠٠ مەتر) نوێ کرایەوە.", "ok");
+          });
+        }
+        setTimeout(() => leafletMap.invalidateSize(), 120);
+        leafletLayerGroup.clearLayers();
+
+        // بازنەی ١٠٠ مەتری
+        L.circle([basePt.lat, basePt.lng], {
+          radius: BASE_RADIUS_METERS,
+          color: "#1d4ed8",
+          weight: 2.5,
+          fillColor: "#3b82f6",
+          fillOpacity: 0.16
+        }).addTo(leafletLayerGroup);
+
+        L.circleMarker([basePt.lat, basePt.lng], {
+          radius: 7,
+          color: "#0f294a",
+          fillColor: "#1d4ed8",
+          fillOpacity: 1
+        }).bindPopup("<strong>خاڵی سەرەکی (١٠٠ مەتر)</strong>").addTo(leafletLayerGroup);
+
+        // شوێنی زیندووی بەکارهێنەر بە سەوز
+        if (state.userCoords && typeof state.userCoords.lat === "number") {
+          const greenIcon = L.divIcon({
+            className: "",
+            html: `<div class="map-pin-wrap"><div class="map-dot-green"></div><div class="map-pin-badge">شوێنی ئێستا (زیندوو)</div></div>`,
+            iconSize: [0, 0]
+          });
+          L.marker([state.userCoords.lat, state.userCoords.lng], { icon: greenIcon }).addTo(leafletLayerGroup);
+        }
+
+        // ماڵی شوفێر (سوور) و فەرمانبەر (شین)
+        homes.forEach((h) => {
+          const dotClass = h.role === "شوفێر" ? "map-dot-red" : "map-dot-blue";
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="map-pin-wrap"><div class="${dotClass}"></div><div class="map-pin-badge">${escapeHtml(h.name)}</div></div>`,
+            iconSize: [0, 0]
+          });
+          L.marker([h.lat, h.lng], { icon }).addTo(leafletLayerGroup);
+        });
+      }
+
+      function renderActivitiesPanel() {
+        const lockCard = document.getElementById("lock-card");
+        const panel = document.getElementById("activities-panel");
+        if (!state.unlocked) {
+          lockCard.classList.remove("hidden");
+          panel.classList.add("hidden");
+          return;
+        }
+        lockCard.classList.add("hidden");
+        panel.classList.remove("hidden");
+
+        ["day", "week", "month"].forEach((p) => {
+          const btn = document.getElementById("flt-" + p);
+          if (btn) btn.className = p === state.period
+            ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0f294a] text-white"
+            : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800";
+        });
+
+        const fTrips = filteredTrips();
+        const outCount = state.trips.filter((t) => t.status === "out").length;
+        const totalKm = fTrips.reduce((s, t) => s + (Number(t.km) || 0), 0);
+        const pendingRegs = state.registrations.filter((r) => !r.approved).length;
+
+        document.getElementById("stat-trips-count").textContent = String(fTrips.length);
+        document.getElementById("stat-total-km").textContent = totalKm.toFixed(1) + " کم";
+        document.getElementById("stat-out-now").textContent = String(outCount);
+        document.getElementById("stat-pending-regs").textContent = String(pendingRegs);
+        document.getElementById("pending-count-pill").textContent = `${pendingRegs} داواکاری چاوەڕوان`;
+
+        // لیستی ئەندامان
+        const regList = document.getElementById("registrations-list");
+        regList.innerHTML = state.registrations.map((r) => `
+          <div class="py-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-[#0f294a]">${escapeHtml(r.name)}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 mr-1">${escapeHtml(r.dept)}</span>
+              <span class="text-xs text-blue-700 mr-1" dir="ltr">${escapeHtml(r.phone || "")}</span>
+              <span class="text-xs font-bold ${r.approved ? "text-emerald-700" : "text-amber-600"} mr-1">${r.approved ? "قبووڵکراو" : "چاوەڕوان"}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${!r.approved ? `<button type="button" onclick="app.approveReg('${r.id}')" class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold">قبووڵکردن</button>` : ""}
+              ${!isOwnerUser(r.name, r.phone) ? `<button type="button" onclick="app.deleteReg('${r.id}')" class="px-3 py-1 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold">سڕینەوە</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+
+        // دۆخی شوفێران
+        const allDrivers = syncDriverCollections();
+        document.getElementById("admin-drivers-status").innerHTML = allDrivers.map((d) => {
+          const isAvail = state.driverStatus[d.id] !== "unavailable";
+          return `
+            <div class="flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50/70">
+              <span class="text-sm font-bold text-[#0f294a]">${escapeHtml(d.name)}</span>
+              <button type="button" onclick="app.toggleDriverStatus('${d.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${isAvail ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}">
+                ${isAvail ? "بەردەستە" : "بەردەست نییە"}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        // نۆرەی پاش دەوام
+        const byId = new Map(allDrivers.map((d) => [d.id, d]));
+        const orderedAH = state.afterHoursQueue.map((id) => byId.get(id)).filter(Boolean);
+        document.getElementById("after-hours-current-label").textContent = orderedAH[0] ? `نۆرەی ئێستا: ${orderedAH[0].name}` : "";
+        document.getElementById("after-hours-queue-list").innerHTML = orderedAH.map((d, idx) => `
+          <div class="flex items-center justify-between rounded-2xl border px-4 py-2.5 text-sm ${idx === 0 ? "border-amber-300 bg-amber-50/80" : "border-slate-200 bg-white"}">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#0f294a] text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+              <span class="font-bold text-[#0f294a]">${escapeHtml(d.name)}</span>
+            </div>
+            <button type="button" onclick="app.moveAfterHoursDone('${d.id}')" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">دەرچوونی پاش دەوام</button>
+          </div>
+        `).join("");
+
+        // خشتەی دەرچوونەکان
+        const tbody = document.getElementById("trips-table-body");
+        tbody.innerHTML = fTrips.length
+          ? fTrips.slice().reverse().map((t) => `
+              <tr>
+                <td class="py-2.5 px-2.5">${escapeHtml(t.date)}</td>
+                <td class="py-2.5 px-2.5 font-bold text-[#0f294a]">${escapeHtml(t.person)}</td>
+                <td class="py-2.5 px-2.5">${escapeHtml(t.dept)}</td>
+                <td class="py-2.5 px-2.5">${escapeHtml(t.driverName)}</td>
+                <td class="py-2.5 px-2.5">${escapeHtml(t.dest)}</td>
+                <td class="py-2.5 px-2.5 text-blue-700" dir="ltr">${escapeHtml(t.departTime)}</td>
+                <td class="py-2.5 px-2.5 text-emerald-700" dir="ltr">${escapeHtml(t.returnTime || "-")}</td>
+                <td class="py-2.5 px-2.5 font-bold">${Number(t.km || 0).toFixed(2)}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="8" class="py-4 text-center text-slate-500">هیچ تۆمارێک نییە.</td></tr>`;
+
+        renderHomesMapAndProximity();
+      }
+
+      function renderAll() {
+        updateLiveClockUI();
+        checkModals();
+
+        const allDrivers = syncDriverCollections();
+        const firstAH = allDrivers.find((d) => d.id === state.afterHoursQueue[0]);
+        document.getElementById("after-hours-banner").textContent = "نۆرەی پاش دەوام: " + (firstAH ? firstAH.name : "-");
+
+        const pendingCount = state.registrations.filter((r) => !r.approved).length;
+        const dot = document.getElementById("tab-pending-dot");
+        dot.textContent = String(pendingCount);
+        dot.classList.toggle("hidden", pendingCount === 0);
+
+        document.getElementById("welcome-user-text").textContent = state.profile
+          ? `${state.profile.name} (${state.profile.phone}) — ${state.profile.dept}`
+          : "بەخێربێیت";
+
+        // پێشنیارەکانی شوێن و ناو
+        document.getElementById("places-datalist").innerHTML = Array.from(new Set(state.savedPlaces)).map((p) => `<option value="${escapeHtml(p)}"></option>`).join("");
+        document.getElementById("saved-names-list").innerHTML = state.registrations.map((r) => `<option value="${escapeHtml(r.name)}"></option>`).join("");
+        document.getElementById("saved-phones-list").innerHTML = state.registrations.map((r) => `<option value="${escapeHtml(r.phone)}"></option>`).join("");
+
+        const approved = isCurrentUserApproved();
+        document.getElementById("pending-approval-banner").classList.toggle("hidden", !state.profile || approved);
+        document.getElementById("main-work-card").classList.toggle("hidden", Boolean(state.profile && !approved));
+
+        const outTrip = getCurrentOutTrip();
+        document.getElementById("active-out-panel").classList.toggle("hidden", !outTrip);
+        document.getElementById("departure-panel").classList.toggle("hidden", Boolean(outTrip));
+        if (outTrip) {
+          document.getElementById("active-out-dest").textContent = outTrip.dest;
+          document.getElementById("active-out-depart-info").textContent = `بەروار: ${outTrip.date} • کاتی دەرچوون: ${outTrip.departTime} • ${outTrip.driverName}`;
+          document.getElementById("active-out-eta").textContent = "گەڕانەوەی خەمڵێندراو: " + (outTrip.returnTime || "--:--");
+        }
+
+        const clk = getDeviceClock();
+        const departBtn = document.getElementById("btn-depart-now");
+        const noteEl = document.getElementById("depart-window-note");
+        departBtn.disabled = !clk.withinDepartWindow;
+        departBtn.classList.toggle("opacity-50", !clk.withinDepartWindow);
+        departBtn.classList.toggle("cursor-not-allowed", !clk.withinDepartWindow);
+        noteEl.classList.toggle("hidden", clk.withinDepartWindow);
+
+        renderDriversGrid();
+        renderActivitiesPanel();
+      }
+
+      window.app = {
+        switchTab(tab) {
+          if (!state.profile || !state.locationGranted) {
+            checkModals();
+            toast("سەرەتا خۆتۆمارکردن و خزمەتگوزاری هاتوچۆ تەواو بکە.", "err");
+            return;
+          }
+          const isAct = tab === "activities";
+          document.getElementById("sec-main").classList.toggle("hidden", isAct);
+          document.getElementById("sec-activities").classList.toggle("hidden", !isAct);
+          document.getElementById("btn-tab-main").classList.toggle("active", !isAct);
+          document.getElementById("btn-tab-activities").classList.toggle("active", isAct);
+          renderAll();
+        },
+        openRegistrationModal(fromAdmin) {
+          regModalForAnotherPerson = Boolean(fromAdmin);
+          document.getElementById("modal-inp-fullname").value = "";
+          document.getElementById("modal-inp-phone").value = "";
+          document.getElementById("modal-reg-error").textContent = "";
+          document.getElementById("btn-close-reg-modal").classList.toggle("hidden", !regModalForAnotherPerson);
+          document.getElementById("first-open-modal").classList.remove("hidden");
+        },
+        closeRegistrationModal() {
+          regModalForAnotherPerson = false;
+          checkModals();
+        },
+        openInstallGuide() {
+          document.getElementById("loc-modal").classList.remove("hidden");
+        },
+        saveProfileFromModal() {
+          const name = document.getElementById("modal-inp-fullname").value.trim();
+          const phone = document.getElementById("modal-inp-phone").value.trim();
+          const dept = document.getElementById("modal-sel-dept").value;
+          const err = document.getElementById("modal-reg-error");
+          if (!name || !phone) {
+            err.textContent = "تکایە ناو و ژمارەی مۆبایل بنووسە.";
+            return;
+          }
+          const owner = isOwnerUser(name, phone);
+          const existing = state.registrations.find((r) => r.name.trim() === name && normalizePhone(r.phone) === normalizePhone(phone));
+          if (!existing) {
+            state.registrations.push({
+              id: "reg_" + Date.now(),
+              name,
+              phone,
+              dept,
+              approved: owner,
+              date: getDeviceClock().dateStr
+            });
+          }
+          if (!regModalForAnotherPerson || !state.profile) {
+            state.profile = { name, phone, dept };
+          }
+          regModalForAnotherPerson = false;
+          saveState();
+          toast("زانیارییەکان بە سەرکەوتوویی تۆمار کران.", "ok");
+          renderAll();
+        },
+        requestLocation() {
+          const finish = (lat, lng) => {
+            state.locationGranted = true;
+            state.userCoords = { lat, lng };
+            saveState();
+            checkModals();
+            toast("خزمەتگوزاری هاتوچۆ چالاک کرا.", "ok");
+            renderAll();
+          };
+          if (!navigator.geolocation) {
+            finish(OFFICIAL_JCC_BASE_POINT.lat, OFFICIAL_JCC_BASE_POINT.lng);
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => finish(pos.coords.latitude, pos.coords.longitude),
+            () => finish(OFFICIAL_JCC_BASE_POINT.lat, OFFICIAL_JCC_BASE_POINT.lng),
+            { enableHighAccuracy: true, timeout: 7000 }
+          );
+        },
+        onDestInput() {
+          const val = document.getElementById("inp-dest").value.trim();
+          document.getElementById("eta-hint").textContent = val ? `کاتژمێری گەڕانەوەی خەمڵێندراو: ${addMinutesToHM(getDeviceClock().hmStr, 30)}` : "";
+        },
+        departNow() {
+          const dest = document.getElementById("inp-dest").value.trim();
+          if (!dest) return toast("تکایە شوێنی دەرچوون بنووسە.", "err");
+          if (!state.selectedDriverId) return toast("تکایە شوفێرێک هەڵبژێرە.", "err");
+
+          const clk = getDeviceClock();
+          const isSelf = state.selectedDriverId === SELF_DRIVE_ID;
+          const allDrivers = syncDriverCollections();
+          const drv = allDrivers.find((d) => d.id === state.selectedDriverId);
+
+          if (!state.savedPlaces.includes(dest)) state.savedPlaces.push(dest);
+
+          state.trips.push({
+            id: "trip_" + clk.ts,
+            date: clk.dateStr,
+            ts: clk.ts,
+            person: state.profile.name,
+            dept: state.profile.dept,
+            driverId: isSelf ? SELF_DRIVE_ID : drv.id,
+            driverName: isSelf ? "بەخۆم دەردەچم" : drv.name,
+            dest,
+            departTime: clk.hmsStr,
+            returnTime: addMinutesToHM(clk.hmStr, 30),
+            km: 5,
+            status: "out"
+          });
+
+          // چوونی شوفێری هەڵبژێردراو بۆ کۆتایی ڕیزبەندی
+          if (!isSelf && drv) {
+            state.driverOrder = [...state.driverOrder.filter((id) => id !== drv.id), drv.id];
+          }
+          state.selectedDriverId = "";
+          document.getElementById("inp-dest").value = "";
+          saveState();
+          toast("دەرچوونەکەت تۆمار کرا.", "ok");
+          renderAll();
+        },
+        returnNow() {
+          const outTrip = getCurrentOutTrip();
+          if (!outTrip) return;
+          outTrip.status = "returned";
+          outTrip.returnTime = getDeviceClock().hmsStr;
+          insideCircleSinceTs = null;
+          saveState();
+          toast("هاتنەوەت تۆمار کرا.", "ok");
+          renderAll();
+        },
+        unlockActivities() {
+          const pass = document.getElementById("inp-admin-pass").value;
+          document.getElementById("inp-admin-pass").value = "";
+          if (pass === ADMIN_PASS) {
+            state.unlocked = true;
+            renderActivitiesPanel();
+          } else {
+            toast("پاسۆردەکە هەڵەیە.", "err");
+          }
+        },
+        lockActivities() {
+          state.unlocked = false;
+          renderActivitiesPanel();
+        },
+        setPeriod(p) {
+          state.period = p;
+          saveState();
+          renderActivitiesPanel();
+        },
+        approveReg(id) {
+          const r = state.registrations.find((x) => x.id === id);
+          if (r) r.approved = true;
+          syncDriverCollections();
+          saveState();
+          renderAll();
+          toast("ئەندام قبووڵ کرا.", "ok");
+        },
+        deleteReg(id) {
+          state.registrations = state.registrations.filter((x) => x.id !== id);
+          saveState();
+          renderAll();
+        },
+        toggleDriverStatus(id) {
+          state.driverStatus[id] = state.driverStatus[id] === "unavailable" ? "available" : "unavailable";
+          saveState();
+          renderAll();
+        },
+        moveAfterHoursDone(id) {
+          state.afterHoursQueue = [...state.afterHoursQueue.filter((x) => x !== id), id];
+          saveState();
+          renderAll();
+          toast("نۆرەی پاش دەوام نوێ کرایەوە.", "ok");
+        },
+        setCurrentLocationAsOfficialBase() {
+          const apply = (lat, lng) => {
+            state.office = { name: "خاڵی سەرەکی دەوام (١٠٠م)", lat: +lat.toFixed(6), lng: +lng.toFixed(6), radius: BASE_RADIUS_METERS, isCustom: true };
+            state.userCoords = { lat, lng };
+            saveState();
+            renderHomesMapAndProximity();
+            toast("شوێنی ئێستات کرا بە خاڵی سەرەکی (١٠٠ مەتر).", "ok");
+          };
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((p) => apply(p.coords.latitude, p.coords.longitude));
+          } else if (state.userCoords) {
+            apply(state.userCoords.lat, state.userCoords.lng);
+          }
+        },
+        resetToOfficialJCC() {
+          state.office = { ...OFFICIAL_JCC_BASE_POINT };
+          saveState();
+          renderHomesMapAndProximity();
+          toast("گەڕایەوە بۆ خاڵی جێگیری JCC (١٠٠ مەتر).", "ok");
+        },
+        addHomeLocation() {
+          const name = document.getElementById("home-name-inp").value.trim();
+          const role = document.getElementById("home-role-sel").value;
+          const coords = parseCoordsFromInput(document.getElementById("home-coords-inp").value);
+          if (!name || !coords) return toast("تکایە ناو و کۆردینەیت بە دروستی بنووسە.", "err");
+          state.homeLocations.push({ id: "h_" + Date.now(), name, role, lat: coords.lat, lng: coords.lng });
+          document.getElementById("home-name-inp").value = "";
+          document.getElementById("home-coords-inp").value = "";
+          saveState();
+          renderHomesMapAndProximity();
+        },
+        deleteHome(id) {
+          state.homeLocations = state.homeLocations.filter((h) => h.id !== id);
+          saveState();
+          renderHomesMapAndProximity();
+        },
+        exportCSV() {
+          const rows = filteredTrips();
+          const lines = ["Date,Person,Department,Driver,Destination,Depart,Return,KM", ...rows.map((t) => `${t.date},${t.person},${t.dept},${t.driverName},${t.dest},${t.departTime},${t.returnTime},${t.km}`)];
+          const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `trips_${getDeviceClock().dateStr}.csv`;
+          a.click();
+        }
+      };
+
+      setInterval(() => {
+        updateLiveClockUI();
+        checkBoundaryAutoEvents();
+      }, 1000);
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
