@@ -959,6 +959,7 @@
           return {
             ...base,
             ...parsed,
+            locationGranted: Boolean(parsed.locationGranted),
             unlocked: false,
             savedProfiles: Array.isArray(parsed.savedProfiles) ? parsed.savedProfiles : [],
             savedDestinations: Array.isArray(parsed.savedDestinations) ? parsed.savedDestinations : [],
@@ -1499,42 +1500,46 @@
           Notification.requestPermission().catch(() => {});
         }
 
-        if (!navigator.geolocation) {
+        const grantAndProceed = (coords) => {
           state.locationGranted = true;
-          updateCurrentUserLivePosition({ lat: basePt.lat, lng: basePt.lng });
+          updateCurrentUserLivePosition(coords);
+          if (gateMsg) gateMsg.textContent = "";
+          persistLocalOnly();
           saveState();
+          const locModal = document.getElementById("loc-modal");
+          if (locModal) locModal.classList.add("hidden");
           checkFirstOpenAndLocationModals();
           if (showFeedback) {
             toast("خزمەتگوزاری هاتوچۆ چالاک کرا.", "ok");
           }
+          startContinuousGeoWatch();
+          checkBoundaryAutoEvents();
           renderAll();
+        };
+
+        if (!navigator.geolocation) {
+          grantAndProceed({ lat: basePt.lat, lng: basePt.lng });
           return;
         }
 
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            state.locationGranted = true;
-            updateCurrentUserLivePosition({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-            startContinuousGeoWatch();
-            if (gateMsg) gateMsg.textContent = "";
-            saveState();
-            checkFirstOpenAndLocationModals();
-            if (showFeedback) {
-              toast("خزمەتگوزاری هاتوچۆ چالاک کرا.", "ok");
-            }
-            checkBoundaryAutoEvents();
-            renderAll();
+            grantAndProceed({ lat: pos.coords.latitude, lng: pos.coords.longitude });
           },
-          () => {
-            if (gateMsg) {
-              gateMsg.textContent = "تکایە ڕێگە بدە بۆ چالاککردنی خزمەتگوزاری هاتوچۆ.";
-            }
-            checkFirstOpenAndLocationModals();
-            if (showFeedback) {
-              toast("تکایە ڕێگە بدە بۆ چالاککردنی خزمەتگوزاری هاتوچۆ.", "err");
+          (err) => {
+            if (err && err.code === 1) {
+              if (gateMsg) {
+                gateMsg.textContent = "تکایە لە ڕێکخستنی براوزەرەکە ڕێگە بە لۆکەیشن بدە.";
+              }
+              if (showFeedback) {
+                toast("تکایە ڕێگە بدە بۆ چالاککردنی خزمەتگوزاری هاتوچۆ.", "err");
+              }
+            } else {
+              // ئەگەر GPS لاواز بوو یان Timeout بوو، ڕێگەکە مەگرە و با یەکسەر بچێتە ژوورەوە
+              grantAndProceed({ lat: basePt.lat, lng: basePt.lng });
             }
           },
-          { enableHighAccuracy: true, timeout: 8000 }
+          { enableHighAccuracy: false, maximumAge: 60000, timeout: 10000 }
         );
       }
 
