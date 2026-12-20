@@ -644,7 +644,8 @@
 
       const BASE_RADIUS_METERS = 200;
       const OFFICIAL_JCC_BASE_POINT = Object.freeze({
-        name: "Joint Crisis Coordination Center (JCC) - شوێنی سەرەکی دەوام",
+        name: "Joint Crisis Coordination Center (JCC) , ناوەندی هاوبەشی هەماهەنگی قەیرانەکان - Kirkuk Road, Erbil, Adala, 44001",
+        mapUrl: "https://maps.app.goo.gl/Yefj3TGXFhALgYrr9?g_st=ac",
         lat: 36.1385,
         lng: 44.0175,
         radius: BASE_RADIUS_METERS,
@@ -821,12 +822,18 @@
         if (!rawOffice || typeof rawOffice.lat !== "number" || typeof rawOffice.lng !== "number" || Number.isNaN(rawOffice.lat) || Number.isNaN(rawOffice.lng)) {
           return { ...OFFICIAL_JCC_BASE_POINT };
         }
+        // ئەگەر کۆردینەیتە کۆنەکەی ناو شاری هەولێر پاشەکەوت ببوو، یەکسەر بیگۆڕە بۆ خاڵی دروستی JCC
+        const isOldWrongPoint = Math.abs(rawOffice.lat - 36.1782) < 0.008 && Math.abs(rawOffice.lng - 44.0018) < 0.008;
+        if (!rawOffice.isCustom || isOldWrongPoint) {
+          return { ...OFFICIAL_JCC_BASE_POINT };
+        }
         return {
           name: rawOffice.name || OFFICIAL_JCC_BASE_POINT.name,
+          mapUrl: OFFICIAL_JCC_BASE_POINT.mapUrl,
           lat: rawOffice.lat,
           lng: rawOffice.lng,
           radius: BASE_RADIUS_METERS,
-          isCustom: Boolean(rawOffice.isCustom)
+          isCustom: true
         };
       }
 
@@ -2800,6 +2807,7 @@
 
         resetToOfficialJCC() {
           state.office = { ...OFFICIAL_JCC_BASE_POINT };
+          persistLocalOnly();
           saveState();
           renderHomesMapAndProximity();
           toast("گەڕایەوە بۆ خاڵی جێگیری ناوەندی هاوبەشی هەماهەنگی قەیرانەکان (JCC) — بازنەی ٢٠٠ مەتر.", "ok");
