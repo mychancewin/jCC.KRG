@@ -1,0 +1,21 @@
+{
+  "name": "سیستەمی دەرچوون و هاتنەوە - JCC",
+  "short_name": "JCC هاتووچوو",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b223f",
+  "theme_color": "#0b223f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "logo_krg.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "logo_krg.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
