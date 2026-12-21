@@ -638,6 +638,13 @@
         homeLocations: state.homeLocations,
         savedPlaces: state.savedPlaces,
         office: state.office
+      })
+      .then(() => {
+        console.log("Synced to Firebase successfully!");
+      })
+      .catch((err) => {
+        console.error("Firebase Sync Error:", err);
+        toast("کێشە لە ناردن بۆ سێرڤەر: " + (err && err.message ? err.message : err), "err");
       });
     }
 
@@ -666,6 +673,9 @@
         saveLocalSession();
         renderAll();
       }
+    }, (err) => {
+      console.error("Firebase Read Error:", err);
+      toast("کێشە لە خوێندنەوەی سێرڤەر: " + (err && err.message ? err.message : err), "err");
     });
 
     function getActiveBasePoint() {
@@ -937,10 +947,13 @@
       }
 
       if (typeof L === "undefined") return;
+      const mapEl = document.getElementById("homes-leaflet-map");
+      if (!mapEl) return;
       if (!leafletMap) {
-        leafletMap = L.map("homes-leaflet-map").setView([basePt.lat, basePt.lng], 16);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        leafletMap = L.map(mapEl, { zoomControl: true }).setView([basePt.lat, basePt.lng], 15);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
+          crossOrigin: true,
           attribution: "&copy; OpenStreetMap"
         }).addTo(leafletMap);
         leafletLayerGroup = L.layerGroup().addTo(leafletMap);
@@ -956,8 +969,11 @@
           renderHomesMapAndProximity();
           toast("خاڵی سەرەکی (بازنەی ١٠٠ مەتر) نوێ کرایەوە.", "ok");
         });
+      } else {
+        leafletMap.setView([basePt.lat, basePt.lng], leafletMap.getZoom());
       }
-      setTimeout(() => leafletMap.invalidateSize(), 120);
+      setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(true); }, 200);
+      setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(true); }, 600);
       leafletLayerGroup.clearLayers();
 
       L.circle([basePt.lat, basePt.lng], {
