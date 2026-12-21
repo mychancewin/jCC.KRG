@@ -605,6 +605,7 @@
           profile: parsed.profile || null,
           locationGranted: Boolean(parsed.locationGranted),
           userCoords: parsed.userCoords || base.userCoords,
+          homeLocations: Array.isArray(parsed.homeLocations) ? parsed.homeLocations : [],
           selectedDriverId: parsed.selectedDriverId || "",
           period: parsed.period || "day",
           unlocked: false
@@ -620,6 +621,7 @@
           profile: state.profile,
           locationGranted: state.locationGranted,
           userCoords: state.userCoords,
+          homeLocations: state.homeLocations,
           selectedDriverId: state.selectedDriverId,
           period: state.period
         }));
@@ -651,15 +653,18 @@
         state.driverOrder = Array.isArray(data.driverOrder) ? data.driverOrder : state.driverOrder;
         state.afterHoursQueue = Array.isArray(data.afterHoursQueue) ? data.afterHoursQueue : state.afterHoursQueue;
         state.trips = Array.isArray(data.trips) ? data.trips : Object.values(data.trips || {});
-        state.homeLocations = Array.isArray(data.homeLocations) ? data.homeLocations : Object.values(data.homeLocations || {});
+        const remoteHomes = data.homeLocations
+          ? (Array.isArray(data.homeLocations) ? data.homeLocations : Object.values(data.homeLocations))
+          : [];
+        if (remoteHomes.length > 0 || state.homeLocations.length === 0) {
+          state.homeLocations = remoteHomes;
+        }
         state.savedPlaces = Array.isArray(data.savedPlaces) ? data.savedPlaces : Object.values(data.savedPlaces || {});
         if (data.office && typeof data.office.lat === "number") {
           state.office = { ...data.office, radius: BASE_RADIUS_METERS };
         }
+        saveLocalSession();
         renderAll();
-      } else {
-        // ئەگەر یەکەمجار بوو و فایەربەیس بەتاڵ بوو
-        syncToCloud();
       }
     });
 
@@ -1326,11 +1331,13 @@
         state.homeLocations.push({ id: "h_" + Date.now(), name, role, lat: coords.lat, lng: coords.lng });
         document.getElementById("home-name-inp").value = "";
         document.getElementById("home-coords-inp").value = "";
+        saveLocalSession();
         syncToCloud();
         renderHomesMapAndProximity();
       },
       deleteHome(id) {
         state.homeLocations = state.homeLocations.filter((h) => h.id !== id);
+        saveLocalSession();
         syncToCloud();
         renderHomesMapAndProximity();
       },
