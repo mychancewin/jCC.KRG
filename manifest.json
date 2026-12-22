@@ -1,11 +1,13 @@
 {
   "name": "سیستەمی دەرچوون و هاتنەوە - JCC",
-  "short_name": "JCC هاتووچوو",
+  "short_name": "JCC هاتووچو",
+  "description": "سیستەمی دەرچوون و هاتنەوە - ناوەندی هاوبەشی هەماهەنگی قەیرانەکان",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b223f",
   "theme_color": "#0b223f",
-  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ckb",
   "icons": [
     {
       "src": "logo_krg.png",

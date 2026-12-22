@@ -9,6 +9,14 @@
   <!-- Leaflet Map CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- PWA Meta Tags & Icon for Add to Home Screen -->
+  <meta name="theme-color" content="#0b223f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دەرچوون و هاتنەوە" />
+  <link rel="icon" type="image/png" href="logo_krg.png" />
+  <link rel="apple-touch-icon" href="logo_krg.png" />
+  <link rel="manifest" href="manifest.json" />
   <!-- فۆنتی کوردی و ئینگلیزی -->
   <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -208,40 +216,70 @@
     </div>
   </div>
 
-  <!-- پەنجەرەی ناچاری: دانان لەسەر شاشە + چالاککردنی لۆکەیشن -->
-  <div id="loc-modal" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
-      <div class="w-14 h-14 rounded-2xl bg-amber-50 text-[#0f294a] flex items-center justify-center mx-auto text-xs font-bold border border-amber-200">
-        مەرج
+  <!-- بۆکسی یەکەم: دانان لەسەر شاشەی سەرەکی مۆبایل (Add to Home Screen) لەگەڵ وێنەی ئامادە -->
+  <div id="install-only-modal" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 text-center">
+      <!-- وێنەی ئامادەکراوی بەرنامە / لۆگۆ -->
+      <div class="bg-gradient-to-br from-[#0b223f] via-[#10325c] to-[#164075] px-6 py-6 text-white border-b-2 border-amber-500 flex flex-col items-center">
+        <div class="w-24 h-24 rounded-3xl bg-white p-2.5 shadow-xl border-2 border-amber-400/80 flex items-center justify-center mb-3">
+          <img
+            src="logo_krg.png"
+            alt="وێنەی بەرنامە"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            class="w-full h-full object-contain rounded-2xl"
+          />
+          <svg class="w-16 h-16 text-[#0b223f] hidden" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="11" r="5" fill="#eab308" stroke="#0b223f" stroke-width="1.5" />
+            <path d="M22 22C14 26 12 38 22 48C26 42 27 33 32 28C37 33 38 42 42 48C52 38 50 26 42 22L32 26L22 22Z" fill="#b45309" stroke="#0b223f" stroke-width="2" />
+            <path d="M12 52C24 47 40 47 52 52L48 58H16L12 52Z" fill="#0b223f" />
+          </svg>
+        </div>
+        <span class="text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30 rounded-full px-3 py-0.5 mb-1">
+          هەنگاوی ١ لە ٢
+        </span>
+        <h3 class="text-lg font-bold">دانان لەسەر شاشەی سەرەکی</h3>
+        <p class="text-xs text-blue-100 mt-1">بەرنامەکە وەک ئەپێک بخە سەر شاشەی مۆبایلەکەت</p>
       </div>
-      <h3 class="text-lg font-bold text-[#0f294a]">
-        دانان لەسەر شاشە و چاڵاککردنی خزمەتگوزاری هاتووچو
-      </h3>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        بۆ ئەوەی دەرچوونەکانت تۆمار بکات، پێویستە <strong>هەردوو مەرجەکە</strong> جێبەجێ بکەیت: بەرنامەکە بخەیتە سەر شاشەی سەرەکی مۆبایل و مۆڵەتی <strong>چاڵاککردنی خزمەتگوزاری هاتووچو</strong> بدەیت.
-      </p>
 
-      <div id="install-gate-box" class="bg-amber-50/90 border border-amber-300 rounded-2xl p-3 text-right text-[11px] text-[#0f294a] space-y-1.5">
-        <p class="font-bold text-amber-900">١. دانان لەسەر شاشەی سەرەکی مۆبایل (ناچاری):</p>
-        <p>• لە <strong>ئایفۆن (Safari)</strong>: دوگمەی <strong>Share</strong> دابگرە و <strong>Add to Home Screen</strong> هەڵبژێرە.</p>
-        <p>• لە <strong>ئەندرۆید (Chrome)</strong>: سێ خاڵەکەی سەرەوە دابگرە و <strong>Add to Home screen</strong> یان <strong>Install app</strong> هەڵبژێرە.</p>
-        <p class="text-[11px] font-bold text-red-700">تێبینی: تا بەرنامەکە لەسەر شاشەی سەرەکی نەبێتەوە، ئەم پەنجەرەیە داناخرێت.</p>
-        <button id="btn-pwa-install" type="button" onclick="app.triggerInstallPrompt()" class="hidden mt-2 w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow transition">
+      <div class="p-5 space-y-4">
+        <div class="bg-amber-50/90 border border-amber-300 rounded-2xl p-3.5 text-right text-xs text-[#0f294a] space-y-2 leading-relaxed">
+          <p>• لە <strong>ئایفۆن (Safari)</strong>: دوگمەی <strong>Share (↑)</strong> لە خوارەوە دابگرە، پاشان <strong>Add to Home Screen</strong> هەڵبژێرە.</p>
+          <p>• لە <strong>ئەندرۆید (Chrome)</strong>: سێ خاڵەکەی سەرەوە (⋮) دابگرە، پاشان <strong>Add to Home screen</strong> یان <strong>Install app</strong> هەڵبژێرە.</p>
+        </div>
+
+        <button id="btn-pwa-install" type="button" onclick="app.triggerInstallPrompt()" class="hidden w-full py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-md transition">
           دامەزراندن لەسەر شاشەی مۆبایل
         </button>
-      </div>
 
-      <div id="loc-gate-box" class="bg-blue-50/90 border border-blue-200 rounded-2xl p-3 text-right text-[11px] text-[#0f294a] space-y-1">
-        <p class="font-bold text-blue-900">٢. چاڵاککردنی خزمەتگوزاری هاتووچو (ناچاری):</p>
-        <p>بۆ ئەوەی دەرچوونەکانت تۆمار بکات، پێویستە خزمەتگوزاری هاتووچو چاڵاک بکەیت (Allow). <strong>لە دووری ٢٠٠ مەتری دەرچوو هەژمار دەکرێت.</strong></p>
-      </div>
+        <p class="text-[11px] font-bold text-red-600">
+          تێبینی: تا بەرنامەکە لەسەر شاشەی سەرەکی نەبێتەوە، ناچێتە هەنگاوی دووەم.
+        </p>
 
+        <button id="btn-close-install-guide" type="button" onclick="app.closeInstallGuide()" class="hidden w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+          داخستن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- بۆکسی دووەم: چاڵاککردنی خزمەتگوزاری هاتووچو (لە دووری ٢٠٠ مەتری دەرچوو هەژمار دەکرێت) -->
+  <div id="loc-modal" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="w-16 h-16 rounded-2xl bg-blue-50 text-[#0f294a] flex flex-col items-center justify-center mx-auto border border-blue-200">
+        <span class="text-[11px] font-bold text-blue-700">هەنگاوی</span>
+        <span class="text-sm font-bold text-[#0f294a]">٢ لە ٢</span>
+      </div>
+      <h3 class="text-lg font-bold text-[#0f294a]">
+        چاڵاککردنی خزمەتگوزاری هاتووچو
+      </h3>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        بۆ ئەوەی دەرچوونەکانت تۆمار بکات، تکایە مۆڵەتی <strong>چاڵاککردنی خزمەتگوزاری هاتووچو</strong> بدە (Allow).
+        <br />
+        <strong class="text-blue-800">لە دووری ٢٠٠ مەتری دەرچوو هەژمار دەکرێت.</strong>
+      </p>
       <p id="service-gate-msg" class="text-xs font-bold text-red-600 min-h-[1rem]"></p>
       <button type="button" onclick="app.requestLocation(true)" class="w-full py-3.5 rounded-2xl bg-[#0f294a] hover:bg-[#163a68] text-white font-bold text-sm shadow transition">
         چاڵاککردنی خزمەتگوزاری هاتووچو
-      </button>
-      <button id="btn-close-install-guide" type="button" onclick="app.closeInstallGuide()" class="hidden w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
-        داخستن
       </button>
     </div>
   </div>
@@ -822,20 +860,15 @@
 
     function checkModals() {
       const firstModal = document.getElementById("first-open-modal");
+      const installModal = document.getElementById("install-only-modal");
       const locModal = document.getElementById("loc-modal");
-      const installBox = document.getElementById("install-gate-box");
-      const locBox = document.getElementById("loc-gate-box");
       const gateMsg = document.getElementById("service-gate-msg");
       const closeBtn = document.getElementById("btn-close-install-guide");
       const pwaBtn = document.getElementById("btn-pwa-install");
 
-      if (regModalForAnotherPerson) {
+      if (regModalForAnotherPerson || !state.profile || !state.profile.name) {
         firstModal.classList.remove("hidden");
-        locModal.classList.add("hidden");
-        return;
-      }
-      if (!state.profile || !state.profile.name) {
-        firstModal.classList.remove("hidden");
+        installModal.classList.add("hidden");
         locModal.classList.add("hidden");
         return;
       }
@@ -843,28 +876,30 @@
 
       const installed = isAppInstalledStandalone();
       const locOk = Boolean(state.locationGranted);
-      const mustShowGate = !installed || !locOk || manualInstallGuideOpen;
 
-      if (installBox) installBox.classList.toggle("border-emerald-300", installed);
-      if (installBox) installBox.classList.toggle("bg-emerald-50/70", installed);
-      if (locBox) locBox.classList.toggle("border-emerald-300", locOk);
-      if (locBox) locBox.classList.toggle("bg-emerald-50/70", locOk);
       if (pwaBtn) pwaBtn.classList.toggle("hidden", installed || !deferredInstallPrompt);
-      if (closeBtn) closeBtn.classList.toggle("hidden", !installed || !locOk || !manualInstallGuideOpen);
+      if (closeBtn) closeBtn.classList.toggle("hidden", !(installed && manualInstallGuideOpen));
 
-      if (gateMsg) {
-        if (!installed && !locOk) {
-          gateMsg.textContent = "تکایە هەم بەرنامەکە بخە سەر شاشە و هەم خزمەتگوزاری هاتووچو چاڵاک بکە (لە دووری ٢٠٠ مەتری دەرچوو هەژمار دەکرێت).";
-        } else if (!installed) {
-          gateMsg.textContent = "خزمەتگوزاری هاتووچو چاڵاکە، بەڵام هێشتا بەرنامەکە لەسەر شاشەی مۆبایل نەکراوەتەوە!";
-        } else if (!locOk) {
-          gateMsg.textContent = "بەرنامەکە لەسەر شاشەیە، تکایە خزمەتگوزاری هاتووچو چاڵاک بکە (لە دووری ٢٠٠ مەتری دەرچوو هەژمار دەکرێت).";
-        } else {
-          gateMsg.textContent = "";
-        }
+      // بۆکسی یەکەم: دانان لەسەر شاشەی سەرەکی
+      if (!installed || manualInstallGuideOpen) {
+        installModal.classList.remove("hidden");
+        locModal.classList.add("hidden");
+        return;
       }
 
-      locModal.classList.toggle("hidden", !mustShowGate);
+      installModal.classList.add("hidden");
+
+      // بۆکسی دووەم: چاڵاککردنی خزمەتگوزاری هاتووچو
+      if (!locOk) {
+        locModal.classList.remove("hidden");
+        if (gateMsg && !gateMsg.textContent) {
+          gateMsg.textContent = "بۆ ئەوەی دەرچوونەکانت تۆمار بکات، تکایە خزمەتگوزاری هاتووچو چاڵاک بکە.";
+        }
+        return;
+      }
+
+      locModal.classList.add("hidden");
+      if (gateMsg) gateMsg.textContent = "";
     }
 
     function checkBoundaryAutoEvents() {
