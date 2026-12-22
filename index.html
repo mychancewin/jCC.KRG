@@ -1119,8 +1119,8 @@
         : "بەخێربێیت";
 
       document.getElementById("places-datalist").innerHTML = Array.from(new Set(state.savedPlaces)).map((p) => `<option value="${escapeHtml(p)}"></option>`).join("");
-      document.getElementById("saved-names-list").innerHTML = state.registrations.map((r) => `<option value="${escapeHtml(r.name)}"></option>`).join("");
-      document.getElementById("saved-phones-list").innerHTML = state.registrations.map((r) => `<option value="${escapeHtml(r.phone)}"></option>`).join("");
+      document.getElementById("saved-names-list").innerHTML = "";
+      document.getElementById("saved-phones-list").innerHTML = "";
 
       const approved = isCurrentUserApproved();
       document.getElementById("pending-approval-banner").classList.toggle("hidden", !state.profile || approved);
