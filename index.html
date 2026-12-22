@@ -208,26 +208,40 @@
     </div>
   </div>
 
-  <!-- پەنجەرەی چالاککردنی خزمەتگوزاری هاتوچۆ -->
-  <div id="loc-modal" class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+  <!-- پەنجەرەی ناچاری: دانان لەسەر شاشە + چالاککردنی لۆکەیشن -->
+  <div id="loc-modal" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
       <div class="w-14 h-14 rounded-2xl bg-amber-50 text-[#0f294a] flex items-center justify-center mx-auto text-xs font-bold border border-amber-200">
-        هاتوچۆ
+        مەرج
       </div>
       <h3 class="text-lg font-bold text-[#0f294a]">
-        خزمەتگوزاری هاتوچۆ چالاک بکە
+        دانان لەسەر شاشە و چاڵاککردنی خزمەتگوزاری هاتووچو
       </h3>
       <p class="text-xs text-slate-600 leading-relaxed">
-        بۆ بەشداربوون لە سیستەمی دەرچوون و هاتنەوەی دەوام، تکایە خزمەتگوزاری هاتوچۆ چالاک بکە.
+        بۆ ئەوەی دەرچوونەکانت تۆمار بکات، پێویستە <strong>هەردوو مەرجەکە</strong> جێبەجێ بکەیت: بەرنامەکە بخەیتە سەر شاشەی سەرەکی مۆبایل و مۆڵەتی <strong>چاڵاککردنی خزمەتگوزاری هاتووچو</strong> بدەیت.
       </p>
-      <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-3 text-right text-[11px] text-[#0f294a] space-y-1">
-        <p class="font-bold text-blue-900">ڕێنمایی دانان لەسەر شاشەی سەرەکی مۆبایل:</p>
+
+      <div id="install-gate-box" class="bg-amber-50/90 border border-amber-300 rounded-2xl p-3 text-right text-[11px] text-[#0f294a] space-y-1.5">
+        <p class="font-bold text-amber-900">١. دانان لەسەر شاشەی سەرەکی مۆبایل (ناچاری):</p>
         <p>• لە <strong>ئایفۆن (Safari)</strong>: دوگمەی <strong>Share</strong> دابگرە و <strong>Add to Home Screen</strong> هەڵبژێرە.</p>
-        <p>• لە <strong>ئەندرۆید (Chrome)</strong>: سێ خاڵەکەی سەرەوە دابگرە و <strong>Add to Home screen</strong> هەڵبژێرە.</p>
+        <p>• لە <strong>ئەندرۆید (Chrome)</strong>: سێ خاڵەکەی سەرەوە دابگرە و <strong>Add to Home screen</strong> یان <strong>Install app</strong> هەڵبژێرە.</p>
+        <p class="text-[11px] font-bold text-red-700">تێبینی: تا بەرنامەکە لەسەر شاشەی سەرەکی نەبێتەوە، ئەم پەنجەرەیە داناخرێت.</p>
+        <button id="btn-pwa-install" type="button" onclick="app.triggerInstallPrompt()" class="hidden mt-2 w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow transition">
+          دامەزراندن لەسەر شاشەی مۆبایل
+        </button>
       </div>
+
+      <div id="loc-gate-box" class="bg-blue-50/90 border border-blue-200 rounded-2xl p-3 text-right text-[11px] text-[#0f294a] space-y-1">
+        <p class="font-bold text-blue-900">٢. چاڵاککردنی خزمەتگوزاری هاتووچو (ناچاری):</p>
+        <p>بۆ ئەوەی دەرچوونەکانت تۆمار بکات، پێویستە خزمەتگوزاری هاتووچو چاڵاک بکەیت (Allow). <strong>لە دووری ٢٠٠ مەتری دەرچوو هەژمار دەکرێت.</strong></p>
+      </div>
+
       <p id="service-gate-msg" class="text-xs font-bold text-red-600 min-h-[1rem]"></p>
       <button type="button" onclick="app.requestLocation(true)" class="w-full py-3.5 rounded-2xl bg-[#0f294a] hover:bg-[#163a68] text-white font-bold text-sm shadow transition">
-        چالاککردنی خزمەتگوزاری هاتوچۆ
+        چاڵاککردنی خزمەتگوزاری هاتووچو
+      </button>
+      <button id="btn-close-install-guide" type="button" onclick="app.closeInstallGuide()" class="hidden w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+        داخستن
       </button>
     </div>
   </div>
@@ -400,16 +414,16 @@
           <div id="after-hours-queue-list" class="space-y-2"></div>
         </div>
 
-        <!-- ٤. نەخشەی خاڵی جێگیری ١٠٠ مەتری و ماڵەکان -->
+        <!-- ٤. نەخشەی خاڵی جێگیری ٢٠٠ مەتری و ماڵەکان -->
         <div class="gov-card p-5 sm:p-6 space-y-4 border border-slate-300">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-base font-bold text-[#0f294a]">نەخشەی خاڵی سەرەکی (١٠٠ مەتر) و ماڵەکان</h3>
+              <h3 class="text-base font-bold text-[#0f294a]">نەخشەی خاڵی سەرەکی (٢٠٠ مەتر) و ماڵەکان</h3>
               <p class="text-xs text-slate-500">جووڵەی زیندوو بە <strong class="text-emerald-700">سەوز</strong>، ماڵی شوفێر بە <strong class="text-red-600">سوور</strong>، ماڵی فەرمانبەر بە <strong class="text-blue-600">شین</strong></p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="app.setCurrentLocationAsOfficialBase()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
-                شوێنی ئێستام بکە بە خاڵی سەرەکی (١٠٠م)
+                شوێنی ئێستام بکە بە خاڵی سەرەکی (٢٠٠م)
               </button>
               <button type="button" onclick="app.resetToOfficialJCC()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-[#0f294a] border border-blue-200 transition">
                 گەڕانەوە بۆ JCC
@@ -418,8 +432,8 @@
           </div>
 
           <div class="bg-blue-50/75 border border-blue-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span id="active-base-label" class="font-bold text-[#0f294a]">خاڵی جێگیر: JCC (بازنەی ١٠٠ مەتر)</span>
-            <span id="active-base-coords-badge" class="font-bold text-blue-900 bg-white px-3 py-1 rounded-xl border border-blue-200" dir="ltr">36.139400, 44.020100 (100m)</span>
+            <span id="active-base-label" class="font-bold text-[#0f294a]">خاڵی جێگیر: JCC (بازنەی ٢٠٠ مەتر)</span>
+            <span id="active-base-coords-badge" class="font-bold text-blue-900 bg-white px-3 py-1 rounded-xl border border-blue-200" dir="ltr">36.139400, 44.020100 (200m)</span>
           </div>
 
           <!-- زیادکردنی ماڵی شوفێر یان فەرمانبەر -->
@@ -510,7 +524,7 @@
     const OWNER_NAME = "لقمان حسین";
     const OWNER_PHONE = "07503793203";
 
-    const BASE_RADIUS_METERS = 100;
+    const BASE_RADIUS_METERS = 200;
     const AUTO_RETURN_DELAY_MS = 5 * 60 * 1000;
     const OFFICIAL_JCC_BASE_POINT = Object.freeze({
       name: "ناوەندی هاوبەشی هەماهەنگی قەیرانەکان (JCC)",
@@ -536,6 +550,29 @@
     let leafletLayerGroup = null;
     let regModalForAnotherPerson = false;
     let insideCircleSinceTs = null;
+    let deferredInstallPrompt = null;
+    let manualInstallGuideOpen = false;
+
+    function isAppInstalledStandalone() {
+      const mq = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+      const iosStandalone = window.navigator && window.navigator.standalone === true;
+      return Boolean(mq || iosStandalone);
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btn-pwa-install");
+      if (btn && !isAppInstalledStandalone()) btn.classList.remove("hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("btn-pwa-install");
+      if (btn) btn.classList.add("hidden");
+      toast("بەرنامەکە بە سەرکەوتوویی لەسەر شاشە دانرا.", "ok");
+      checkModals();
+    });
 
     function normalizePhone(raw) {
       return String(raw || "").replace(/\D+/g, "");
@@ -786,6 +823,12 @@
     function checkModals() {
       const firstModal = document.getElementById("first-open-modal");
       const locModal = document.getElementById("loc-modal");
+      const installBox = document.getElementById("install-gate-box");
+      const locBox = document.getElementById("loc-gate-box");
+      const gateMsg = document.getElementById("service-gate-msg");
+      const closeBtn = document.getElementById("btn-close-install-guide");
+      const pwaBtn = document.getElementById("btn-pwa-install");
+
       if (regModalForAnotherPerson) {
         firstModal.classList.remove("hidden");
         locModal.classList.add("hidden");
@@ -797,7 +840,31 @@
         return;
       }
       firstModal.classList.add("hidden");
-      locModal.classList.toggle("hidden", Boolean(state.locationGranted));
+
+      const installed = isAppInstalledStandalone();
+      const locOk = Boolean(state.locationGranted);
+      const mustShowGate = !installed || !locOk || manualInstallGuideOpen;
+
+      if (installBox) installBox.classList.toggle("border-emerald-300", installed);
+      if (installBox) installBox.classList.toggle("bg-emerald-50/70", installed);
+      if (locBox) locBox.classList.toggle("border-emerald-300", locOk);
+      if (locBox) locBox.classList.toggle("bg-emerald-50/70", locOk);
+      if (pwaBtn) pwaBtn.classList.toggle("hidden", installed || !deferredInstallPrompt);
+      if (closeBtn) closeBtn.classList.toggle("hidden", !installed || !locOk || !manualInstallGuideOpen);
+
+      if (gateMsg) {
+        if (!installed && !locOk) {
+          gateMsg.textContent = "تکایە هەم بەرنامەکە بخە سەر شاشە و هەم خزمەتگوزاری هاتووچو چاڵاک بکە (لە دووری ٢٠٠ مەتری دەرچوو هەژمار دەکرێت).";
+        } else if (!installed) {
+          gateMsg.textContent = "خزمەتگوزاری هاتووچو چاڵاکە، بەڵام هێشتا بەرنامەکە لەسەر شاشەی مۆبایل نەکراوەتەوە!";
+        } else if (!locOk) {
+          gateMsg.textContent = "بەرنامەکە لەسەر شاشەیە، تکایە خزمەتگوزاری هاتووچو چاڵاک بکە (لە دووری ٢٠٠ مەتری دەرچوو هەژمار دەکرێت).";
+        } else {
+          gateMsg.textContent = "";
+        }
+      }
+
+      locModal.classList.toggle("hidden", !mustShowGate);
     }
 
     function checkBoundaryAutoEvents() {
@@ -817,7 +884,7 @@
           outTrip.returnTime = clk.hmsStr;
           insideCircleSinceTs = null;
           syncToCloud();
-          toast("دوای ٥ خولەک لە ناو بازنەی ١٠٠ مەتری، گەڕانەوەت بە خۆکار تۆمار کرا.", "ok");
+          toast("دوای ٥ خولەک لە ناو بازنەی ٢٠٠ مەتری، گەڕانەوەت بە خۆکار تۆمار کرا.", "ok");
           renderAll();
         }
       } else {
@@ -905,8 +972,8 @@
       if (badge) badge.textContent = `${basePt.lat.toFixed(6)}, ${basePt.lng.toFixed(6)} (${BASE_RADIUS_METERS}m)`;
       if (label) {
         label.textContent = basePt.isCustom
-          ? `خاڵی سەرەکی (دیاریکراو): ${basePt.lat.toFixed(5)}, ${basePt.lng.toFixed(5)} — بازنەی ١٠٠ مەتر`
-          : "خاڵی جێگیر: JCC — بازنەی ١٠٠ مەتر";
+          ? `خاڵی سەرەکی (دیاریکراو): ${basePt.lat.toFixed(5)}, ${basePt.lng.toFixed(5)} — بازنەی ٢٠٠ مەتر`
+          : "خاڵی جێگیر: JCC — بازنەی ٢٠٠ مەتر";
       }
 
       const matchesEl = document.getElementById("nearest-driver-matches");
@@ -967,7 +1034,7 @@
           };
           syncToCloud();
           renderHomesMapAndProximity();
-          toast("خاڵی سەرەکی (بازنەی ١٠٠ مەتر) نوێ کرایەوە.", "ok");
+          toast("خاڵی سەرەکی (بازنەی ٢٠٠ مەتر) نوێ کرایەوە.", "ok");
         });
       } else {
         leafletMap.setView([basePt.lat, basePt.lng], leafletMap.getZoom());
@@ -989,7 +1056,7 @@
         color: "#0f294a",
         fillColor: "#1d4ed8",
         fillOpacity: 1
-      }).bindPopup("<strong>خاڵی سەرەکی (١٠٠ مەتر)</strong>").addTo(leafletLayerGroup);
+      }).bindPopup("<strong>خاڵی سەرەکی (٢٠٠ مەتر)</strong>").addTo(leafletLayerGroup);
 
       if (state.userCoords && typeof state.userCoords.lat === "number") {
         const greenIcon = L.divIcon({
@@ -1149,9 +1216,9 @@
 
     window.app = {
       switchTab(tab) {
-        if (!state.profile || !state.locationGranted) {
+        if (!state.profile || !isAppInstalledStandalone() || !state.locationGranted) {
           checkModals();
-          toast("سەرەتا خۆتۆمارکردن و خزمەتگوزاری هاتوچۆ تەواو بکە.", "err");
+          toast("سەرەتا بەرنامەکە بخە سەر شاشە و خزمەتگوزاری هاتووچو چاڵاک بکە.", "err");
           return;
         }
         const isAct = tab === "activities";
@@ -1174,7 +1241,24 @@
         checkModals();
       },
       openInstallGuide() {
-        document.getElementById("loc-modal").classList.remove("hidden");
+        manualInstallGuideOpen = true;
+        checkModals();
+      },
+      closeInstallGuide() {
+        manualInstallGuideOpen = false;
+        checkModals();
+      },
+      async triggerInstallPrompt() {
+        if (!deferredInstallPrompt) {
+          toast("لە ڕێگەی مێنیوی وێبگەڕەکەتەوە Add to Home Screen هەڵبژێرە.", "err");
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          deferredInstallPrompt = null;
+          checkModals();
+        }
       },
       saveProfileFromModal() {
         const name = document.getElementById("modal-inp-fullname").value.trim();
@@ -1207,22 +1291,33 @@
         renderAll();
       },
       requestLocation() {
-        const finish = (lat, lng) => {
-          state.locationGranted = true;
-          state.userCoords = { lat, lng };
-          saveLocalSession();
-          checkModals();
-          toast("خزمەتگوزاری هاتوچۆ چالاک کرا.", "ok");
-          renderAll();
-        };
+        const gateMsg = document.getElementById("service-gate-msg");
         if (!navigator.geolocation) {
-          finish(OFFICIAL_JCC_BASE_POINT.lat, OFFICIAL_JCC_BASE_POINT.lng);
+          state.locationGranted = false;
+          if (gateMsg) gateMsg.textContent = "ئەم وێبگەڕە پشتگیری لۆکەیشن (GPS) ناکات.";
+          toast("ئەم وێبگەڕە پشتگیری لۆکەیشن ناکات.", "err");
+          checkModals();
           return;
         }
         navigator.geolocation.getCurrentPosition(
-          (pos) => finish(pos.coords.latitude, pos.coords.longitude),
-          () => finish(OFFICIAL_JCC_BASE_POINT.lat, OFFICIAL_JCC_BASE_POINT.lng),
-          { enableHighAccuracy: true, timeout: 7000 }
+          (pos) => {
+            state.locationGranted = true;
+            state.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            saveLocalSession();
+            checkModals();
+            toast("خزمەتگوزاری هاتووچو بە سەرکەوتوویی چاڵاک کرا.", "ok");
+            renderAll();
+          },
+          () => {
+            state.locationGranted = false;
+            saveLocalSession();
+            if (gateMsg) {
+              gateMsg.textContent = "خزمەتگوزاری هاتووچو چاڵاک نەکراوە! بۆ ئەوەی دەرچوونەکانت تۆمار بکات، تکایە ڕێگە بدە (Allow).";
+            }
+            toast("بۆ تۆمارکردنی دەرچوونەکانت، پێویستە خزمەتگوزاری هاتووچو چاڵاک بکەیت.", "err");
+            checkModals();
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
       },
       onDestInput() {
@@ -1321,11 +1416,11 @@
       },
       setCurrentLocationAsOfficialBase() {
         const apply = (lat, lng) => {
-          state.office = { name: "خاڵی سەرەکی دەوام (١٠٠م)", lat: +lat.toFixed(6), lng: +lng.toFixed(6), radius: BASE_RADIUS_METERS, isCustom: true };
+          state.office = { name: "خاڵی سەرەکی دەوام (٢٠٠م)", lat: +lat.toFixed(6), lng: +lng.toFixed(6), radius: BASE_RADIUS_METERS, isCustom: true };
           state.userCoords = { lat, lng };
           syncToCloud();
           renderHomesMapAndProximity();
-          toast("شوێنی ئێستات کرا بە خاڵی سەرەکی (١٠٠ مەتر).", "ok");
+          toast("شوێنی ئێستات کرا بە خاڵی سەرەکی (٢٠٠ مەتر).", "ok");
         };
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition((p) => apply(p.coords.latitude, p.coords.longitude));
@@ -1337,7 +1432,7 @@
         state.office = { ...OFFICIAL_JCC_BASE_POINT };
         syncToCloud();
         renderHomesMapAndProximity();
-        toast("گەڕایەوە بۆ خاڵی جێگیری JCC (١٠٠ مەتر).", "ok");
+        toast("گەڕایەوە بۆ خاڵی جێگیری JCC (٢٠٠ مەتر).", "ok");
       },
       addHomeLocation() {
         const name = document.getElementById("home-name-inp").value.trim();
@@ -1372,6 +1467,21 @@
       updateLiveClockUI();
       checkBoundaryAutoEvents();
     }, 1000);
+
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "geolocation" }).then((perm) => {
+        if (perm.state !== "granted") {
+          state.locationGranted = false;
+          saveLocalSession();
+          checkModals();
+        }
+        perm.onchange = () => {
+          state.locationGranted = perm.state === "granted";
+          saveLocalSession();
+          checkModals();
+        };
+      }).catch(() => {});
+    }
 
     renderAll();
   </script>
