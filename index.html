@@ -1206,23 +1206,7 @@
             isCustom: true
           };
           syncToCloud();
-          const ahTbody = document.getElementById("after-hours-logs-tbody");
-      if (ahTbody) {
-        const logs = state.afterHoursLogs || [];
-        ahTbody.innerHTML = logs.length
-          ? logs.slice().reverse().map((l) => `
-              <tr>
-                <td class="py-2.5 px-2.5">${escapeHtml(l.date)}</td>
-                <td class="py-2.5 px-2.5 font-bold text-[#0f294a]">${escapeHtml(l.driverName)}</td>
-                <td class="py-2.5 px-2.5 text-amber-800" dir="ltr">${escapeHtml(l.time)}</td>
-                <td class="py-2.5 px-2.5">${escapeHtml(l.placeName || "-")}</td>
-                <td class="py-2.5 px-2.5 text-blue-700" dir="ltr">${l.lat}, ${l.lng}</td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="5" class="py-4 text-center text-slate-500">هیچ جووڵەیەکی پاش دەوام (٢:٣٠ پ.ن - ٧:٣٠ بەیانی) تۆمار نەکراوە.</td></tr>`;
-      }
-
-      renderHomesMapAndProximity();
+          renderHomesMapAndProximity();
           toast("خاڵی سەرەکی (بازنەی ١٠٠ مەتر) نوێ کرایەوە.", "ok");
         });
       } else {
@@ -1366,6 +1350,22 @@
             </tr>
           `).join("")
         : `<tr><td colspan="8" class="py-4 text-center text-slate-500">هیچ تۆمارێک نییە.</td></tr>`;
+
+      const ahTbody = document.getElementById("after-hours-logs-tbody");
+      if (ahTbody) {
+        const logs = state.afterHoursLogs || [];
+        ahTbody.innerHTML = logs.length
+          ? logs.slice().reverse().map((l) => `
+              <tr>
+                <td class="py-2.5 px-2.5">${escapeHtml(l.date)}</td>
+                <td class="py-2.5 px-2.5 font-bold text-[#0f294a]">${escapeHtml(l.driverName)}</td>
+                <td class="py-2.5 px-2.5 text-amber-800" dir="ltr">${escapeHtml(l.time)}</td>
+                <td class="py-2.5 px-2.5">${escapeHtml(l.placeName || "-")}</td>
+                <td class="py-2.5 px-2.5 text-blue-700" dir="ltr">${l.lat}, ${l.lng}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" class="py-4 text-center text-slate-500">هیچ جووڵەیەکی پاش دەوام (٢:٣٠ پ.ن - ٧:٣٠ بەیانی) تۆمار نەکراوە.</td></tr>`;
+      }
 
       renderHomesMapAndProximity();
     }
@@ -1658,8 +1658,7 @@
       exportAfterHoursCSV() {
         const rows = state.afterHoursLogs || [];
         const lines = ["Date,Driver,Time,Place,Lat,Lng", ...rows.map((l) => `${l.date},"${l.driverName}",${l.time},"${(l.placeName || "").replace(/"/g, '""')}",${l.lat},${l.lng}`)];
-        const blob = new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `after_hours_drivers_${getDeviceClock().dateStr}.csv`;
