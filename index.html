@@ -275,7 +275,7 @@
       <p class="text-xs text-slate-600 leading-relaxed">
         بۆ ئەوەی دەرچوون و هاتنەوەی هەموو کارمەند و شوفێرێک تۆمار بکات، تکایە مۆڵەتی <strong>چاڵاککردنی خزمەتگوزاری هاتووچوو</strong> بدە (Allow).
         <br />
-        <strong class="text-blue-800">لە دووری ١٠٠ مەتری ناوەند بە دەرچوو هەژمار دەکرێت و بە گەڕانەوە بۆ ناو بازنەکە بە هاتنەوە تۆمار دەکرێت.</strong>
+        <strong class="text-blue-800">دەرچوون و هاتنەوە بە دوگمەی دەستی (دەرچووم / هاتمەوە) لەلایەن فەرمانبەر یان شوفێرەوە تۆمار دەکرێت.</strong>
         <br />
         <span class="text-[11px] text-amber-800 font-bold">تێبینی: بۆ شوفێران خزمەتگوزاری هاتووچوو بە بەردەوامی کارایە.</span>
       </p>
@@ -353,8 +353,27 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-2">دەرچووم لەگەڵ:</label>
+            <label class="block text-xs font-bold text-slate-700 mb-2">دەرچووم لەگەڵ (شوفێر):</label>
             <div id="drivers-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+          </div>
+
+          <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <label class="block text-xs font-bold text-slate-700">شێوازی دەرچوون لەگەڵ هاوڕێ / نەفەری تر:</label>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="companion-mode" value="alone" checked onchange="app.onCompanionModeChange()" class="w-4 h-4 accent-[#0f294a]" />
+                <span>بە تەنیا دەردەچم</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="companion-mode" value="with_others" onchange="app.onCompanionModeChange()" class="w-4 h-4 accent-[#0f294a]" />
+                <span>نەفەری ترم لەگەڵە</span>
+              </label>
+            </div>
+            <div id="companions-box" class="hidden space-y-2">
+              <input id="inp-companions" list="companions-datalist" type="text" placeholder="ناوی ئەوانەی لەگەڵت دێن (نموونە: کاروان، ڕێژین)" class="soft-input w-full px-4 py-2.5 text-xs" />
+              <datalist id="companions-datalist"></datalist>
+              <div id="saved-companions-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
           </div>
 
           <button id="btn-depart-now" type="button" onclick="app.departNow()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-[#0f294a] to-[#1d4ed8] hover:opacity-95 text-white font-bold text-base shadow-lg shadow-blue-900/15 transition">
@@ -535,10 +554,66 @@
           </div>
         </div>
 
-        <!-- ٦. تۆماری دەرچوون و مەوداکان -->
+        <!-- ٥.٥ کێ ڕێگەی داوە بە بەرنامەکە (مۆڵەتی GPS) -->
+        <div class="gov-card p-5 sm:p-6 space-y-3 border-2 border-blue-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-[#0f294a]">تۆماری مۆڵەتی بەرنامە و GPS (کێ ڕێگەی داوە)</h3>
+              <p class="text-[11px] text-slate-500">پیشاندانی هەموو ئەو ئەندام و شوفێرانەی مۆڵەتی لۆکەیشن (Allow) یان داوە و کاتی کۆتا نوێبوونەوەیان</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-100">
+            <table class="w-full text-xs text-right border-collapse">
+              <thead>
+                <tr class="border-b border-blue-200 text-[#0f294a] bg-blue-50/70">
+                  <th class="py-2.5 px-2.5">ناو</th>
+                  <th class="py-2.5 px-2.5">بەش</th>
+                  <th class="py-2.5 px-2.5">ژمارە مۆبایل</th>
+                  <th class="py-2.5 px-2.5">دۆخی مۆڵەتی GPS</th>
+                  <th class="py-2.5 px-2.5">کۆتا کاتی چالاکی</th>
+                </tr>
+              </thead>
+              <tbody id="permissions-audit-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ٥.٦ لیستی تۆماری تۆماتیک (بازنەی ١٠٠ مەتری بە GPS و کاتژمێری مۆبایل) -->
+        <div class="gov-card p-5 sm:p-6 space-y-3 border-2 border-purple-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-[#0f294a]">لیستی تۆماری تۆماتیکی (بازنەی ١٠٠ مەتری GPS)</h3>
+              <p class="text-[11px] text-slate-500">تۆماری خۆکار بۆ هەموو دەرچوون و هاتنەوەیەک لە بازنەی ١٠٠ مەتری (جیاکراوە لە فۆڕمی دوگمەی دەستی بۆ بەراوردکردن)</p>
+            </div>
+            <button type="button" onclick="app.exportAutoLogsCSV()" class="px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold">
+              دابەزاندنی CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-100">
+            <table class="w-full text-xs text-right border-collapse">
+              <thead>
+                <tr class="border-b border-purple-200 text-[#0f294a] bg-purple-50/70">
+                  <th class="py-2.5 px-2.5">بەروار</th>
+                  <th class="py-2.5 px-2.5">ناو</th>
+                  <th class="py-2.5 px-2.5">بەش</th>
+                  <th class="py-2.5 px-2.5">کاتی دەرچوون (+١٠٠م)</th>
+                  <th class="py-2.5 px-2.5">کاتی هاتنەوە (ناو بازنە)</th>
+                  <th class="py-2.5 px-2.5">ئایا پێکەوە بوون؟ (مەودای GPS)</th>
+                  <th class="py-2.5 px-2.5">دۆخ</th>
+                </tr>
+              </thead>
+              <tbody id="auto-trips-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ٦. تۆماری دەرچوون و مەوداکان (دوگمەی دەستی) -->
         <div class="gov-card p-5 sm:p-6 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-[#0f294a]">تۆماری دەرچوون و مەوداکان</h3>
+            <div>
+              <h3 class="text-sm font-bold text-[#0f294a]">تۆماری دەرچوون و هاتنەوە (دوگمەی دەستی)</h3>
+              <p class="text-[11px] text-slate-500">تایبەت بەوانەی بە دوگمەی «دەرچووم / هاتمەوە» تۆماریان کردووە</p>
+            </div>
             <button type="button" onclick="app.exportCSV()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
               دابەزاندنی CSV
             </button>
@@ -706,6 +781,9 @@
         afterHoursQueue: ["drv_1", "drv_2", "drv_4", "drv_5", "drv_6", "drv_3"],
         selectedDriverId: "",
         trips: [],
+        autoTrips: [],
+        permissionLogs: {},
+        savedCompanions: [],
         homeLocations: [],
         liveDrivers: {},
         afterHoursLogs: [],
@@ -759,6 +837,8 @@
         driverOrder: state.driverOrder,
         afterHoursQueue: state.afterHoursQueue,
         trips: state.trips,
+        autoTrips: state.autoTrips,
+        savedCompanions: state.savedCompanions,
         homeLocations: state.homeLocations,
         savedPlaces: state.savedPlaces,
         office: state.office,
@@ -785,6 +865,9 @@
         state.driverOrder = Array.isArray(data.driverOrder) ? data.driverOrder : state.driverOrder;
         state.afterHoursQueue = Array.isArray(data.afterHoursQueue) ? data.afterHoursQueue : state.afterHoursQueue;
         state.trips = Array.isArray(data.trips) ? data.trips : Object.values(data.trips || {});
+        state.autoTrips = Array.isArray(data.autoTrips) ? data.autoTrips : Object.values(data.autoTrips || {});
+        state.permissionLogs = data.permissionLogs && typeof data.permissionLogs === "object" ? data.permissionLogs : {};
+        state.savedCompanions = Array.isArray(data.savedCompanions) ? data.savedCompanions : Object.values(data.savedCompanions || {});
         const remoteHomes = data.homeLocations
           ? (Array.isArray(data.homeLocations) ? data.homeLocations : Object.values(data.homeLocations))
           : [];
@@ -899,7 +982,10 @@
 
     function getCurrentOutTrip() {
       if (!state.profile || !state.profile.name) return null;
-      return state.trips.find((t) => t.status === "out" && t.person === state.profile.name.trim()) || null;
+      const myName = state.profile.name.trim();
+      return state.trips.find((t) =>
+        t.status === "out" && (t.person === myName || t.driverName === myName)
+      ) || null;
     }
 
     function updateLiveClockUI() {
@@ -1009,62 +1095,63 @@
       );
     }
 
+    function getProximityNote(lat, lng, myName) {
+      if (typeof lat !== "number" || typeof lng !== "number") return "";
+      const nearby = [];
+      Object.values(state.liveDrivers || {}).forEach((u) => {
+        if (!u || !u.name || u.name === myName) return;
+        if (typeof u.lat === "number" && typeof u.lng === "number") {
+          const m = distanceKm(lat, lng, u.lat, u.lng) * 1000;
+          if (m <= 150) nearby.push(u.name + " (" + Math.round(m) + "م)");
+        }
+      });
+      return nearby.length ? nearby.join("، ") : "تەنیا";
+    }
+
     function checkBoundaryAutoEvents() {
       if (!state.locationGranted || !state.userCoords || !state.profile) return;
       const clk = getDeviceClock();
       const basePt = getActiveBasePoint();
       const distMeters = distanceKm(basePt.lat, basePt.lng, state.userCoords.lat, state.userCoords.lng) * 1000;
       const isInside = distMeters <= BASE_RADIUS_METERS;
-      const outTrip = getCurrentOutTrip();
+      const myName = state.profile.name.trim();
+      const openAuto = state.autoTrips.find((t) => t.status === "out" && t.person === myName);
 
-      // کاتێک کارمەند یان شوفێر لە دەرەوەی بازنەی ١٠٠ مەترییە -> بە دەرچوو هەژمار دەکرێت
-      if (!isInside && !outTrip && clk.withinDepartWindow) {
-        if (outsideCircleSinceTs === null) {
-          outsideCircleSinceTs = clk.ts;
-        }
-        if (clk.ts - outsideCircleSinceTs >= 15000) { // ١٥ چرکە بۆ دڵنیابوونەوە لە خزمەتگوزاری هاتووچوو
-          state.trips.push({
-            id: "trip_auto_" + clk.ts,
+      // دەرچوون لە بازنەی ١٠٠ مەتری -> تۆماری تۆماتیک (جیا لە فۆڕمی دوگمە)
+      if (!isInside && !openAuto) {
+        if (outsideCircleSinceTs === null) outsideCircleSinceTs = clk.ts;
+        if (clk.ts - outsideCircleSinceTs >= 10000) {
+          const prox = getProximityNote(state.userCoords.lat, state.userCoords.lng, myName);
+          state.autoTrips.push({
+            id: "auto_" + clk.ts,
             date: clk.dateStr,
             ts: clk.ts,
-            person: state.profile.name,
+            person: myName,
             dept: state.profile.dept,
-            driverId: state.profile.dept === "شوفێر" ? "self_drive" : "auto_gps",
-            driverName: state.profile.dept === "شوفێر" ? "شوفێر (خۆکار)" : "دەرچوونی خۆکار (خزمەتگوزاری هاتووچوو)",
-            dest: "دەرەوەی ناوەند (+١٠٠م)",
             departTime: clk.hmsStr,
-            returnTime: addMinutesToHM(clk.hmStr, 30),
-            km: +(distMeters / 1000).toFixed(2),
+            returnTime: "",
+            lat: +state.userCoords.lat.toFixed(6),
+            lng: +state.userCoords.lng.toFixed(6),
+            togetherWith: prox,
             status: "out"
           });
           outsideCircleSinceTs = null;
-          saveLocalSession();
-          syncToCloud();
-          toast("لەبەر دوورکەوتنەوە لە ١٠٠ مەتری ناوەند، دەرچوونت بە خۆکار تۆمار کرا.", "ok");
-          renderAll();
+          set(ref(db, "jcc_system/autoTrips"), state.autoTrips).catch(() => {});
+          renderActivitiesPanel();
         }
       } else {
         outsideCircleSinceTs = null;
       }
 
-      // کاتێک دێتەوە ناو بازنەی ١٠٠ مەتری -> بە هاتنەوە تۆمار دەکرێت
-      if (isInside && outTrip && outTrip.date === clk.dateStr) {
-        if (insideCircleSinceTs === null) {
-          insideCircleSinceTs = clk.ts;
-        }
-        if (clk.ts - insideCircleSinceTs >= 15000) { // ١٥ چرکە لە ناو بازنە بۆ تۆمارکردنی هاتنەوە
-          outTrip.status = "returned";
-          outTrip.returnTime = clk.hmsStr;
-          if (outTrip.driverId && outTrip.driverId !== SELF_DRIVE_ID) {
-            state.driverStatus[outTrip.driverId] = "available";
-            if (state.driverOrder.includes(outTrip.driverId)) {
-              state.driverOrder = [...state.driverOrder.filter((id) => id !== outTrip.driverId), outTrip.driverId];
-            }
-          }
+      // گەڕانەوە بۆ ناو بازنەی ١٠٠ مەتری -> تۆماری هاتنەوەی تۆماتیک
+      if (isInside && openAuto) {
+        if (insideCircleSinceTs === null) insideCircleSinceTs = clk.ts;
+        if (clk.ts - insideCircleSinceTs >= 10000) {
+          openAuto.status = "returned";
+          openAuto.returnTime = clk.hmsStr;
           insideCircleSinceTs = null;
-          syncToCloud();
-          toast("هاتنەوەت بۆ ناو بازنەی ١٠٠ مەتری بە خۆکار تۆمار کرا.", "ok");
-          renderAll();
+          set(ref(db, "jcc_system/autoTrips"), state.autoTrips).catch(() => {});
+          renderActivitiesPanel();
         }
       } else {
         insideCircleSinceTs = null;
@@ -1382,6 +1469,40 @@
           : `<tr><td colspan="5" class="py-4 text-center text-slate-500">هیچ جووڵەیەکی پاش دەوام (٢:٣٠ پ.ن - ٧:٣٠ بەیانی) تۆمار نەکراوە.</td></tr>`;
       }
 
+      const permTbody = document.getElementById("permissions-audit-tbody");
+      if (permTbody) {
+        const pLogs = Object.values(state.permissionLogs || {});
+        permTbody.innerHTML = pLogs.length
+          ? pLogs.map((p) => `
+              <tr>
+                <td class="py-2 px-2.5 font-bold text-[#0f294a]">${escapeHtml(p.name)}</td>
+                <td class="py-2 px-2.5">${escapeHtml(p.dept)}</td>
+                <td class="py-2 px-2.5 text-blue-700" dir="ltr">${escapeHtml(p.phone || "")}</td>
+                <td class="py-2 px-2.5 font-bold ${p.gpsAllowed ? "text-emerald-700" : "text-red-600"}">${p.gpsAllowed ? "ڕێگەی داوە (Allow)" : "ڕێگەی نەداوە"}</td>
+                <td class="py-2 px-2.5 text-slate-600" dir="ltr">${escapeHtml(p.lastTime || "-")}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" class="py-4 text-center text-slate-500">هێشتا هیچ تۆمارێکی مۆڵەت نییە.</td></tr>`;
+      }
+
+      const autoTbody = document.getElementById("auto-trips-table-body");
+      if (autoTbody) {
+        const aLogs = state.autoTrips || [];
+        autoTbody.innerHTML = aLogs.length
+          ? aLogs.slice().reverse().map((t) => `
+              <tr>
+                <td class="py-2 px-2.5">${escapeHtml(t.date)}</td>
+                <td class="py-2 px-2.5 font-bold text-[#0f294a]">${escapeHtml(t.person)}</td>
+                <td class="py-2 px-2.5">${escapeHtml(t.dept)}</td>
+                <td class="py-2 px-2.5 text-blue-700" dir="ltr">${escapeHtml(t.departTime)}</td>
+                <td class="py-2 px-2.5 text-emerald-700" dir="ltr">${escapeHtml(t.returnTime || "-")}</td>
+                <td class="py-2 px-2.5 text-purple-800 font-semibold">${escapeHtml(t.togetherWith || "تەنیا")}</td>
+                <td class="py-2 px-2.5 font-bold ${t.status === "out" ? "text-amber-600" : "text-emerald-700"}">${t.status === "out" ? "لە دەرەوەیە" : "گەڕاوەتەوە"}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="7" class="py-4 text-center text-slate-500">هیچ دەرچوونێکی تۆماتیکی (١٠٠ مەتری) تۆمار نەکراوە.</td></tr>`;
+      }
+
       renderHomesMapAndProximity();
     }
 
@@ -1403,6 +1524,14 @@
         : "بەخێربێیت";
 
       document.getElementById("places-datalist").innerHTML = Array.from(new Set(state.savedPlaces)).map((p) => `<option value="${escapeHtml(p)}"></option>`).join("");
+      const compDl = document.getElementById("companions-datalist");
+      if (compDl) compDl.innerHTML = Array.from(new Set(state.savedCompanions || [])).map((c) => `<option value="${escapeHtml(c)}"></option>`).join("");
+      const compChips = document.getElementById("saved-companions-chips");
+      if (compChips) {
+        compChips.innerHTML = (state.savedCompanions || []).map((c) =>
+          `<button type="button" onclick="app.appendCompanion('${escapeHtml(c)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold">+ ${escapeHtml(c)}</button>`
+        ).join("");
+      }
       document.getElementById("saved-names-list").innerHTML = "";
       document.getElementById("saved-phones-list").innerHTML = "";
 
@@ -1416,7 +1545,7 @@
       if (outTrip) {
         document.getElementById("active-out-dest").textContent = outTrip.dest;
         document.getElementById("active-out-depart-info").textContent = `بەروار: ${outTrip.date} • کاتی دەرچوون: ${outTrip.departTime} • ${outTrip.driverName}`;
-        document.getElementById("active-out-eta").textContent = "گەڕانەوەی خەمڵێندراو: " + (outTrip.returnTime || "--:--");
+        document.getElementById("active-out-eta").textContent = "دوای گەڕانەوە دوگمەی «هاتمەوە» دابگرە";
       }
 
       const clk = getDeviceClock();
@@ -1520,6 +1649,17 @@
           (pos) => {
             state.locationGranted = true;
             state.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            if (state.profile && state.profile.phone) {
+              const pKey = normalizePhone(state.profile.phone) || state.profile.name.trim();
+              const clkP = getDeviceClock();
+              set(ref(db, "jcc_system/permissionLogs/" + pKey), {
+                name: state.profile.name,
+                dept: state.profile.dept,
+                phone: state.profile.phone,
+                gpsAllowed: true,
+                lastTime: clkP.dateStr + " " + clkP.hmsStr
+              }).catch(() => {});
+            }
             saveLocalSession();
             checkModals();
             startDriverLiveTrackingIfNeeded();
@@ -1546,6 +1686,14 @@
         const dest = document.getElementById("inp-dest").value.trim();
         if (!dest) return toast("تکایە شوێنی دەرچوون بنووسە.", "err");
         if (!state.selectedDriverId) return toast("تکایە شوفێرێک هەڵبژێرە.", "err");
+        const modeEl = document.querySelector('input[name="companion-mode"]:checked');
+        const compMode = modeEl ? modeEl.value : "alone";
+        const companionText = compMode === "with_others" ? (document.getElementById("inp-companions").value.trim()) : "";
+        if (companionText) {
+          companionText.split(/[,،]+/).map(s => s.trim()).filter(Boolean).forEach(cName => {
+            if (!state.savedCompanions.includes(cName)) state.savedCompanions.push(cName);
+          });
+        }
 
         const clk = getDeviceClock();
         const isSelf = state.selectedDriverId === SELF_DRIVE_ID;
@@ -1562,9 +1710,9 @@
           dept: state.profile.dept,
           driverId: isSelf ? SELF_DRIVE_ID : drv.id,
           driverName: isSelf ? "بەخۆم دەردەچم" : drv.name,
-          dest,
+          dest: companionText ? `${dest} (لەگەڵ: ${companionText})` : dest,
           departTime: clk.hmsStr,
-          returnTime: addMinutesToHM(clk.hmStr, 30),
+          returnTime: "",
           km: 5,
           status: "out"
         });
@@ -1684,6 +1832,27 @@
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `after_hours_drivers_${getDeviceClock().dateStr}.csv`;
+        a.click();
+      },
+      onCompanionModeChange() {
+        const modeEl = document.querySelector('input[name="companion-mode"]:checked');
+        const box = document.getElementById("companions-box");
+        if (box) box.classList.toggle("hidden", !modeEl || modeEl.value !== "with_others");
+      },
+      appendCompanion(name) {
+        const inp = document.getElementById("inp-companions");
+        if (!inp) return;
+        const cur = inp.value.trim();
+        inp.value = cur ? `${cur}، ${name}` : name;
+      },
+      exportAutoLogsCSV() {
+        const rows = state.autoTrips || [];
+        const lines = ["Date,Person,Department,DepartTime,ReturnTime,TogetherWith,Status", ...rows.map((t) => `${t.date},"${t.person}","${t.dept}",${t.departTime},${t.returnTime || ""},"${(t.togetherWith || "").replace(/"/g, '""')}",${t.status}`)];
+        const blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `auto_100m_logs_${getDeviceClock().dateStr}.csv`;
         a.click();
       },
       exportCSV() {
