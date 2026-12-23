@@ -1848,8 +1848,7 @@
       exportAutoLogsCSV() {
         const rows = state.autoTrips || [];
         const lines = ["Date,Person,Department,DepartTime,ReturnTime,TogetherWith,Status", ...rows.map((t) => `${t.date},"${t.person}","${t.dept}",${t.departTime},${t.returnTime || ""},"${(t.togetherWith || "").replace(/"/g, '""')}",${t.status}`)];
-        const blob = new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `auto_100m_logs_${getDeviceClock().dateStr}.csv`;
