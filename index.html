@@ -753,7 +753,7 @@
     }
 
     function syncToCloud() {
-      set(ref(db, "jcc_system"), {
+      update(ref(db, "jcc_system"), {
         registrations: state.registrations,
         driverStatus: state.driverStatus,
         driverOrder: state.driverOrder,
@@ -1055,6 +1055,12 @@
         if (clk.ts - insideCircleSinceTs >= 15000) { // ١٥ چرکە لە ناو بازنە بۆ تۆمارکردنی هاتنەوە
           outTrip.status = "returned";
           outTrip.returnTime = clk.hmsStr;
+          if (outTrip.driverId && outTrip.driverId !== SELF_DRIVE_ID) {
+            state.driverStatus[outTrip.driverId] = "available";
+            if (state.driverOrder.includes(outTrip.driverId)) {
+              state.driverOrder = [...state.driverOrder.filter((id) => id !== outTrip.driverId), outTrip.driverId];
+            }
+          }
           insideCircleSinceTs = null;
           syncToCloud();
           toast("هاتنەوەت بۆ ناو بازنەی ١٠٠ مەتری بە خۆکار تۆمار کرا.", "ok");
@@ -1565,6 +1571,7 @@
 
         if (!isSelf && drv) {
           state.driverOrder = [...state.driverOrder.filter((id) => id !== drv.id), drv.id];
+          state.driverStatus[drv.id] = "unavailable";
         }
         state.selectedDriverId = "";
         document.getElementById("inp-dest").value = "";
@@ -1578,8 +1585,11 @@
         if (!outTrip) return;
         outTrip.status = "returned";
         outTrip.returnTime = getDeviceClock().hmsStr;
-        if (outTrip.driverId && outTrip.driverId !== SELF_DRIVE_ID && state.driverOrder.includes(outTrip.driverId)) {
-          state.driverOrder = [...state.driverOrder.filter((id) => id !== outTrip.driverId), outTrip.driverId];
+        if (outTrip.driverId && outTrip.driverId !== SELF_DRIVE_ID) {
+          state.driverStatus[outTrip.driverId] = "available";
+          if (state.driverOrder.includes(outTrip.driverId)) {
+            state.driverOrder = [...state.driverOrder.filter((id) => id !== outTrip.driverId), outTrip.driverId];
+          }
         }
         insideCircleSinceTs = null;
         syncToCloud();
